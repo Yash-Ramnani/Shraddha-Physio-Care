@@ -1,15 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { articles, clinic, conditions as clinicConditions, faqs, treatments as clinicTreatments, type Language } from "./site-data";
+import { Journey, Stories } from "./content-page";
+import { Reveal, useSiteLanguage } from "./site-ui";
 
 const clinicRoom = "/images/clinic-room.jpg";
 const reception = "/images/reception.jpg";
 const clinicFront = "/images/clinic-front.jpg";
 const logo = "/images/logo.png";
 
-const phone = "8511680034";
-const whatsapp = `https://wa.me/91${phone}?text=${encodeURIComponent(
+const phone = clinic.phone;
+const whatsapp = `https://wa.me/${clinic.whatsapp}?text=${encodeURIComponent(
   "Hello Shraddha Physio Care, I would like to enquire about physiotherapy services and appointments.",
 )}`;
 
@@ -17,10 +20,12 @@ const words = {
   en: {
     home: "Home",
     about: "Our clinic",
+    conditions: "Conditions",
     treatments: "Treatments",
+    knowledge: "Knowledge centre",
     gallery: "Gallery",
     contact: "Contact",
-    book: "Enquire now",
+    book: "Book appointment",
     eyebrow: "Physiotherapy & rehabilitation",
     titleOne: "Move Better.",
     titleTwo: "Live Healthier.",
@@ -65,10 +70,12 @@ const words = {
   gu: {
     home: "હોમ",
     about: "અમારું ક્લિનિક",
+    conditions: "તકલીફો",
     treatments: "સારવાર",
+    knowledge: "જ્ઞાન કેન્દ્ર",
     gallery: "ગેલેરી",
     contact: "સંપર્ક",
-    book: "પૂછપરછ કરો",
+    book: "મુલાકાત બુક કરો",
     eyebrow: "ફિઝિયોથેરાપી અને પુનર્વસન",
     titleOne: "વધુ સારું ચાલો.",
     titleTwo: "સ્વસ્થ જીવન જીવો.",
@@ -119,15 +126,6 @@ const features = [
   { icon: "⌖", en: ["Better mobility", "Support for daily movement"], gu: ["વધુ સારી ગતિશીલતા", "રોજિંદી ગતિમાં સહાય"] },
 ];
 
-const treatments = [
-  ["Cupping Therapy", "કપિંગ થેરાપી"],
-  ["IASTM Therapy", "IASTM થેરાપી"],
-  ["Massage Gun Therapy", "મસાજ ગન થેરાપી"],
-  ["Acupuncture Therapy", "એક્યુપંક્ચર થેરાપી"],
-  ["Taping Therapy", "ટેપીંગ થેરાપી"],
-  ["Manual Therapy", "મેન્યુઅલ થેરાપી"],
-];
-
 const gallery = [
   { image: clinicRoom, en: "Treatment space", gu: "સારવારની જગ્યા" },
   { image: reception, en: "Reception", gu: "રિસેપ્શન" },
@@ -135,23 +133,20 @@ const gallery = [
 ];
 
 export default function HomePage() {
-  const [language, setLanguage] = useState<"en" | "gu">("gu");
+  const [language, setLanguage] = useSiteLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const t = words[language];
   const gu = language === "gu";
 
-  useEffect(() => {
-    document.documentElement.lang = language;
-  }, [language]);
-
   const closeMenu = () => setMenuOpen(false);
+  const route = (path: string) => `${path}?lang=${language}`;
 
   return (
     <>
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="#home" aria-label="Shraddha Physio Care home" onClick={closeMenu}>
-            <Image src={logo} alt="Shraddha Physio Care logo" width={1254} height={1254} priority />
+            <Image src={logo} alt="Shraddha Physio Care logo" width={1254} height={1254} sizes="58px" priority />
             <span className="brand-copy">
               <strong>Shraddha Physio Care</strong>
               <span>{t.footerTagline}</span>
@@ -159,14 +154,16 @@ export default function HomePage() {
           </a>
           <nav className="desktop-nav" aria-label="Main navigation">
             <a href="#home">{t.home}</a>
-            <a href="#clinic">{t.about}</a>
-            <a href="#treatments">{t.treatments}</a>
-            <a href="#gallery">{t.gallery}</a>
-            <a href="#contact">{t.contact}</a>
+            <a href={route("/about")}>{t.about}</a>
+            <a href={route("/conditions")}>{t.conditions}</a>
+            <a href={route("/treatments")}>{t.treatments}</a>
+            <a href={route("/knowledge-centre")}>{t.knowledge}</a>
+            <a href={route("/gallery")}>{t.gallery}</a>
+            <a href={route("/contact")}>{t.contact}</a>
             <button className="button secondary" onClick={() => setLanguage(gu ? "en" : "gu")} aria-label={gu ? "Switch to English" : "ગુજરાતીમાં જુઓ"}>
               {gu ? "EN" : "ગુજ"}
             </button>
-            <a className="button" href={whatsapp} target="_blank" rel="noreferrer">{t.book} <span aria-hidden="true">↗</span></a>
+            <a className="button" href={route("/book-appointment")}>{t.book} <span aria-hidden="true">↗</span></a>
           </nav>
           <button
             className="menu-toggle"
@@ -181,14 +178,16 @@ export default function HomePage() {
         {menuOpen && (
           <nav className="mobile-nav" aria-label="Mobile navigation">
             <a href="#home" onClick={closeMenu}>{t.home}</a>
-            <a href="#clinic" onClick={closeMenu}>{t.about}</a>
-            <a href="#treatments" onClick={closeMenu}>{t.treatments}</a>
-            <a href="#gallery" onClick={closeMenu}>{t.gallery}</a>
-            <a href="#contact" onClick={closeMenu}>{t.contact}</a>
+            <a href={route("/about")} onClick={closeMenu}>{t.about}</a>
+            <a href={route("/conditions")} onClick={closeMenu}>{t.conditions}</a>
+            <a href={route("/treatments")} onClick={closeMenu}>{t.treatments}</a>
+            <a href={route("/knowledge-centre")} onClick={closeMenu}>{t.knowledge}</a>
+            <a href={route("/gallery")} onClick={closeMenu}>{t.gallery}</a>
+            <a href={route("/contact")} onClick={closeMenu}>{t.contact}</a>
             <button className="button secondary" onClick={() => { setLanguage(gu ? "en" : "gu"); closeMenu(); }}>
               {gu ? "Switch to English" : "ગુજરાતીમાં જુઓ"}
             </button>
-            <a className="button" href={whatsapp} target="_blank" rel="noreferrer" onClick={closeMenu}>{t.book} <span aria-hidden="true">↗</span></a>
+            <a className="button" href={route("/book-appointment")} onClick={closeMenu}>{t.book} <span aria-hidden="true">↗</span></a>
           </nav>
         )}
       </header>
@@ -201,7 +200,7 @@ export default function HomePage() {
               <h1>{t.titleOne}<br /><em>{t.titleTwo}</em></h1>
               <p className="hero-copy">{t.intro}</p>
               <div className="hero-actions">
-                <a className="button" href={whatsapp} target="_blank" rel="noreferrer">{t.book} <span aria-hidden="true">↗</span></a>
+                <a className="button" href={route("/book-appointment")}>{t.book} <span aria-hidden="true">↗</span></a>
                 <a className="button secondary" href="#treatments">{t.explore}</a>
               </div>
               <div className="hero-note">
@@ -269,14 +268,34 @@ export default function HomePage() {
               <p>{t.treatmentsIntro}</p>
             </div>
             <div className="treatment-grid">
-              {treatments.map((treatment, index) => (
-                <article className="treatment" key={treatment[0]}>
+              {clinicTreatments.map((treatment, index) => (
+                <Reveal className="treatment-reveal" key={treatment.slug}>
+                <article className="treatment" key={treatment.slug}>
                   <span className="treatment-number">0{index + 1}</span>
-                  <h3>{gu ? treatment[1] : treatment[0]}</h3>
-                  <p>{gu ? "આ સેવા વિશે વધુ માહિતી માટે ક્લિનિકનો સંપર્ક કરો." : "Contact the clinic to learn more about this service."}</p>
+                  <h3>{gu ? treatment.title.gu : treatment.title.en}</h3>
+                  <p>{gu ? treatment.description.gu : treatment.description.en}</p>
+                  <a className="content-card-link" href={route(`/treatments/${treatment.slug}`)}>{gu ? "વધુ જાણો" : "Learn more"} ↗</a>
                 </article>
+                </Reveal>
               ))}
             </div>
+            <div className="section-more"><a className="button secondary" href={route("/treatments")}>{gu ? "બધી સારવાર જુઓ" : "Explore all treatments"} ↗</a></div>
+          </div>
+        </section>
+
+        <section className="section soft" id="conditions">
+          <div className="container">
+            <div className="section-heading">
+              <span className="eyebrow">{gu ? "વ્યક્તિગત મૂલ્યાંકન" : "Individual assessment"}</span>
+              <h2>{gu ? "વધુ સારી હિલચાલ તરફનું પહેલું પગલું." : "A first step towards better movement."}</h2>
+              <p>{gu ? "લક્ષણો અને સંભાળ વ્યક્તિ પ્રમાણે અલગ હોય છે. દરેક વિષય વિશે વધુ જાણો." : "Symptoms and care vary from person to person. Learn more about each topic."}</p>
+            </div>
+            <div className="condition-grid">
+              {clinicConditions.map((condition, index) => <a className="condition-link" href={route(`/conditions/${condition.slug}`)} key={condition.slug}>
+                <span>0{index + 1}</span><strong>{condition.title[language as Language]}</strong><b aria-hidden="true">↗</b>
+              </a>)}
+            </div>
+            <div className="section-more"><a className="button secondary" href={route("/conditions")}>{gu ? "બધી તકલીફો જુઓ" : "Explore all conditions"} ↗</a></div>
           </div>
         </section>
 
@@ -294,6 +313,42 @@ export default function HomePage() {
                 <p className="qualification">{gu ? "બેચલર ઑફ ફિઝિયોથેરાપી (BPT)" : "Bachelor of Physiotherapy (BPT)"}</p>
                 <p>{gu ? "ફિઝિયોથેરાપિસ્ટ" : "Physiotherapist"}</p>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <Journey language={language} />
+        <section className="section soft">
+          <div className="container">
+            <div className="section-heading">
+              <span className="eyebrow">{gu ? "વારંવાર પૂછાતા પ્રશ્નો" : "Helpful information"}</span>
+              <h2>{gu ? "તમારા પ્રશ્નોના જવાબ." : "Answers to common questions."}</h2>
+            </div>
+            <div className="faq-list">
+              {faqs.map((faq) => <details className="faq-item" key={faq.question.en}>
+                <summary>{faq.question[language]}</summary>
+                <p>{faq.answer[language]}</p>
+              </details>)}
+            </div>
+          </div>
+        </section>
+        <Stories language={language} />
+
+        <section className="section" id="knowledge">
+          <div className="container">
+            <div className="section-heading">
+              <span className="eyebrow">{gu ? "શૈક્ષણિક લેખો" : "Educational reading"}</span>
+              <h2>{t.knowledge}</h2>
+              <p>{gu ? "હલનચલન અને ફિઝિયોથેરાપી અંગે સામાન્ય માહિતી. લેખો વ્યક્તિગત સલાહનો વિકલ્પ નથી." : "General information about movement and physiotherapy. Articles are not a substitute for individual advice."}</p>
+            </div>
+            <div className="content-card-grid">
+              {articles.filter((article) => article.reviewed).slice(0, 3).map((article, index) => <a className="content-card" href={route(`/knowledge-centre/${article.slug}`)} key={article.slug}>
+                <span className="content-card-index">0{index + 1}</span>
+                <h2>{article.title[language]}</h2>
+                <p>{article.excerpt[language]}</p>
+                <span className="content-card-link">{gu ? "લેખ વાંચો" : "Read article"} ↗</span>
+              </a>)}
+              {articles.every((article) => !article.reviewed) && <p className="medical-note" style={{ gridColumn: "1 / -1" }}>{gu ? "ક્લિનિકની સમીક્ષા પછી શૈક્ષણિક લેખો અહીં પ્રકાશિત થશે." : "Educational articles will be published here after clinic review."}</p>}
             </div>
           </div>
         </section>
@@ -322,7 +377,7 @@ export default function HomePage() {
               <div>
                 <span className="eyebrow" style={{ color: "#ffc4df" }}>{t.addressLabel}</span>
                 <h2>Shraddha Physio Care</h2>
-                <p>{gu ? <>ખારીકુઈ, ઝુલેલાલ મંદિર પાસે, મેઈન બજાર,<br />ખેરાલુ, ગુજરાત – 384325, ભારત.</> : <>Kharikui, Near Jhulelal Mandir, Main Bajar,<br />Kheralu, Gujarat – 384325, India.</>}</p>
+                <p>{clinic.address[language]}</p>
                 <div className="contact-links">
                   <a className="button" href={`tel:+91${phone}`}>{t.call}</a>
                   <a className="button secondary" href={whatsapp} target="_blank" rel="noreferrer">{t.whatsapp}</a>
@@ -343,7 +398,7 @@ export default function HomePage() {
               <h2>{gu ? "વધુ સારી ગતિ તરફ પહેલું પગલું." : "Take the first step towards better movement."}</h2>
               <p>{t.contactText}</p>
             </div>
-            <a className="button" href={whatsapp} target="_blank" rel="noreferrer">{t.book} <span aria-hidden="true">↗</span></a>
+            <a className="button" href={route("/book-appointment")}>{t.book} <span aria-hidden="true">↗</span></a>
           </div>
         </section>
       </main>
@@ -353,7 +408,7 @@ export default function HomePage() {
           <div className="footer-inner">
             <div>
               <a className="brand" href="#home">
-                <Image src={logo} alt="" width={1254} height={1254} />
+                <Image src={logo} alt="" width={1254} height={1254} sizes="58px" />
                 <span className="brand-copy"><strong>Shraddha Physio Care</strong><span>{t.footerTagline}</span></span>
               </a>
               <p>{gu ? "ફિઝિયોથેરાપી અને પુનર્વસન સેવા, ખેરાલુ." : "Physiotherapy and rehabilitation care in Kheralu."}</p>
@@ -361,10 +416,13 @@ export default function HomePage() {
             <div>
               <h3>{gu ? "ઝડપી લિંક્સ" : "Explore"}</h3>
               <div className="footer-links">
-                <a href="#clinic">{t.about}</a>
-                <a href="#treatments">{t.treatments}</a>
-                <a href="#gallery">{t.gallery}</a>
-                <a href="#contact">{t.contact}</a>
+                <a href={route("/about")}>{t.about}</a>
+                <a href={route("/conditions")}>{t.conditions}</a>
+                <a href={route("/treatments")}>{t.treatments}</a>
+                <a href={route("/knowledge-centre")}>{t.knowledge}</a>
+                <a href={route("/gallery")}>{t.gallery}</a>
+                <a href={route("/contact")}>{t.contact}</a>
+                <a href={route("/privacy-policy")}>{gu ? "ગોપનીયતા નીતિ" : "Privacy policy"}</a>
               </div>
             </div>
             <div>
@@ -380,9 +438,10 @@ export default function HomePage() {
         </div>
       </footer>
 
+      <a className="whatsapp-float" href={whatsapp} target="_blank" rel="noreferrer" aria-label="Chat with Shraddha Physio Care on WhatsApp"><svg aria-hidden="true" viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 4a11 11 0 0 0-9.4 16.7L5 27l6.5-1.6A11 11 0 1 0 16 4Z" /><path d="M12 11c.5-.5 1.1-.4 1.4.3l1 2c.2.4.1.8-.2 1.1l-.8.8c1 1.8 2.4 3.2 4.2 4.1l.8-.9c.3-.3.7-.4 1.1-.2l2 1c.7.3.8 1 .3 1.5-.6.7-1.5 1.1-2.5 1-4.8-.7-8.5-4.4-9.2-9.2-.1-1 .3-1.9 1-2.5Z" /></svg></a>
       <div className="mobile-bottom" aria-label={gu ? "ઝડપી સંપર્ક" : "Quick contact"}>
         <a className="button secondary" href={whatsapp} target="_blank" rel="noreferrer">{t.whatsapp}</a>
-        <a className="button" href={whatsapp} target="_blank" rel="noreferrer">{t.book} <span aria-hidden="true">↗</span></a>
+        <a className="button" href={route("/book-appointment")}>{t.book} <span aria-hidden="true">↗</span></a>
       </div>
     </>
   );
