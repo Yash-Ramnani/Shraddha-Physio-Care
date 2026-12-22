@@ -1,4 +1,6 @@
 import { bookingSettings, clinic } from "../site-data";
+import { isValidClinicSlot as isValidClinicSlotForSessions } from "../booking-rules";
+export { slotsOverlap } from "../booking-rules";
 
 type SupabaseConfig = { url: string; key: string };
 
@@ -38,7 +40,13 @@ export async function supabaseRequest<T>(
 
   if (!response.ok) {
     const body = await response.text();
-    throw new ServiceError(`database_request_failed:${response.status}:${body.slice(0, 300)}`, 502);
+    const knownError = [
+      "booking_slot_taken",
+      "rate_limited",
+      "invalid_booking_slot",
+      "privacy_consent_required",
+    ].find((code) => body.includes(code));
+    throw new ServiceError(`database_request_failed:${response.status}:${knownError ?? "database_error"}`, 502);
   }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
@@ -141,8 +149,5 @@ export function getSlotsForDate(date: string, duration: number, now = new Date()
 }
 
 export function isValidClinicSlot(time: string, duration: number) {
-  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) return false;
-  const [hours, minutes] = time.split(":").map(Number);
-  const start = hours * 60 + minutes;
-  return bookingSettings.sessions.some(({ start: from, end: to }) => start >= from && start + duration <= to && (start - from) % duration === 0);
+  return isValidClinicSlotForSessions(time, duration, bookingSettings.sessions);
 }

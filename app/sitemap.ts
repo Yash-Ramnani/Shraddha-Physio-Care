@@ -1,16 +1,32 @@
 import type { MetadataRoute } from "next";
 import { routeSlugs } from "./site-data";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shraddhaphysiocare.vercel.app";
+const baseUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://shraddhaphysiocare.vercel.app");
+
+function sitemapEntry(url: string, priority: number, changeFrequency: "weekly" | "monthly") {
+  return {
+    url,
+    changeFrequency,
+    priority,
+    alternates: {
+      languages: {
+        "en-IN": `${url}?lang=en`,
+        "gu-IN": `${url}?lang=gu`,
+      },
+    },
+  };
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: baseUrl, changeFrequency: "monthly", priority: 1 },
+    sitemapEntry(new URL("/", baseUrl).toString(), 1, "monthly"),
     ...routeSlugs.map((segments) => ({
-      url: `${baseUrl}/${segments.join("/")}`,
-      changeFrequency: segments.length === 2 ? ("monthly" as const) : ("weekly" as const),
-      priority: segments.length === 1 ? 0.8 : 0.6,
+      ...sitemapEntry(
+        new URL(`/${segments.join("/")}`, baseUrl).toString(),
+        segments.length === 1 ? 0.8 : 0.6,
+        segments.length === 2 ? "monthly" : "weekly",
+      ),
     })),
-    { url: `${baseUrl}/book-appointment`, changeFrequency: "monthly", priority: 0.9 },
+    sitemapEntry(new URL("/book-appointment", baseUrl).toString(), 0.9, "monthly"),
   ];
 }

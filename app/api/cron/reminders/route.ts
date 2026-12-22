@@ -1,4 +1,5 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { isAppointmentUpcoming } from "../../../booking-rules";
+import { isCronAuthorized } from "../auth";
 import { sendWhatsAppTemplate, ServiceError, supabaseRequest, updateDeliveryStatus } from "../../_lib";
 
 export const runtime = "nodejs";
@@ -12,17 +13,17 @@ type Reminder = {
   appointment_time: string;
 };
 
-function isAuthorized(request: Request) {
-  const expected = process.env.CRON_SECRET;
-  const received = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!expected || !received) return false;
-  const expectedHash = createHash("sha256").update(expected).digest();
-  const receivedHash = createHash("sha256").update(received).digest();
-  return timingSafeEqual(expectedHash, receivedHash);
+function response(body: Record<string, unknown>, status = 200) {
+  return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-export async function GET(request: Request) {
-  if (!isAuthorized(request)) return Response.json({ error: "unauthorized" }, { status: 401 });
+async function runReminders(request: Request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) {
+    console.error("Reminder endpoint is unavailable: CRON_SECRET is not configured.");
+    return response({ error: "reminder_service_unavailable" }, 503);
+  }
+  if (!isCronAuthorized(request, secret)) return response({ error: "unauthorized" }, 401);
 
   let reminders: Reminder[];
   try {
@@ -33,13 +34,19 @@ export async function GET(request: Request) {
   } catch (error) {
     if (error instanceof ServiceError) console.error(`Reminder service unavailable: ${error.message}`);
     else console.error("Reminder service unavailable.");
-    return Response.json({ error: "reminder_service_unavailable" }, { status: 503 });
+    return response({ error: "reminder_service_unavailable" }, 503);
   }
 
-  let sent = 0;
-  let failed = 0;
-  let notConfigured = 0;
-  for (const reminder of reminders) {
+  const results = await Promise.all(reminders.map(async (reminder) => {
+    if (!isAppointmentUpcoming(reminder.appointment_date, reminder.appointment_time)) {
+      try {
+        await updateDeliveryStatus(reminder.id, "reminder_status", "failed");
+      } catch {
+        console.error(`Failed to record an expired reminder for appointment ${reminder.booking_reference}.`);
+      }
+      return "failed" as const;
+    }
+
     try {
       await sendWhatsAppTemplate(
         reminder.patient_phone,
@@ -47,7 +54,7 @@ export async function GET(request: Request) {
         [reminder.patient_name, reminder.appointment_date, reminder.appointment_time, reminder.booking_reference],
       );
       await updateDeliveryStatus(reminder.id, "reminder_status", "sent");
-      sent += 1;
+      return "sent" as const;
     } catch (error) {
       const state = error instanceof ServiceError && error.message === "whatsapp_not_configured" ? "not_configured" : "failed";
       try {
@@ -55,13 +62,23 @@ export async function GET(request: Request) {
       } catch {
         console.error(`Failed to record reminder status for appointment ${reminder.booking_reference}.`);
       }
-      if (state === "not_configured") notConfigured += 1;
-      else {
-        failed += 1;
-        console.error(`Appointment reminder failed for ${reminder.booking_reference}.`);
-      }
+      if (state === "failed") console.error(`Appointment reminder failed for ${reminder.booking_reference}.`);
+      return state;
     }
-  }
+  }));
 
-  return Response.json({ claimed: reminders.length, sent, failed, notConfigured });
+  return response({
+    claimed: reminders.length,
+    sent: results.filter((state) => state === "sent").length,
+    failed: results.filter((state) => state === "failed").length,
+    notConfigured: results.filter((state) => state === "not_configured").length,
+  });
+}
+
+export async function GET(request: Request) {
+  return runReminders(request);
+}
+
+export async function POST(request: Request) {
+  return runReminders(request);
 }

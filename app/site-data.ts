@@ -15,6 +15,8 @@ export const clinic = {
   postalCode: "384325",
   countryCode: "IN",
   mapsUrl: "",
+  googleBusinessProfileUrl: "",
+  socialLinks: [] as { label: string; url: string }[],
   physiotherapist: "Ramnani Shraddha Bhagavandas (PT)",
   qualification: {
     en: "Bachelor of Physiotherapy (BPT)",
@@ -183,7 +185,7 @@ export const articles = [
 export const pageText = {
   en: {
     home: "Home", about: "About us", conditions: "Conditions", treatments: "Treatments",
-    knowledge: "Knowledge centre", gallery: "Gallery", contact: "Contact", book: "Book appointment",
+    knowledge: "Knowledge centre", gallery: "Gallery", contact: "Contact", book: "Request an appointment",
     learn: "Learn more", allConditions: "Conditions we treat", allTreatments: "Our treatments",
     read: "Read article", related: "Related reading", symptoms: "Common symptoms",
     factors: "Possible contributing factors", approaches: "Physiotherapy and care",
@@ -196,14 +198,17 @@ export const pageText = {
     noStories: "Genuine patient experiences will appear here when the clinic provides content and permission to publish.",
     consent: "Patient photographs, videos or words will only be published with the individual's informed permission.",
     journey: "Your visit, step by step", clinic: "A welcoming local clinic", address: "Clinic address",
-    opening: "Opening hours", map: "Map link will be added when provided by the clinic.",
-    privacy: "Privacy policy", privacyText: "We use the details you submit only to review and respond to your appointment request. Booking details are handled on the clinic server and are not publicly accessible. WhatsApp contact is sent only with your consent when applicable. Contact the clinic if you need to discuss your information.",
+    opening: "Opening hours", map: "The directions button will be enabled when the clinic provides its official Google Maps URL.",
+    directions: "Get directions", localClinic: "Contact our Kheralu clinic to discuss an individual assessment.",
+    share: "Share", copyLink: "Copy link", copied: "Link copied.", copyError: "Could not copy the link. Please copy the page address from your browser.",
+    social: "Follow", analyticsSettings: "Privacy and analytics settings",
+    privacy: "Privacy policy", privacyText: "We use the details you submit only to review and respond to your appointment request. Booking details are handled on the clinic server and are not publicly accessible. WhatsApp contact is sent only with your consent when applicable. If optional analytics is configured, it loads only after you opt in and receives only general page categories; appointment routes and form details are excluded. You can change your analytics choice using Privacy and analytics settings in the footer. Contact the clinic if you need to discuss your information.",
     articleNotice: "This educational article is general information, not an individual diagnosis or treatment plan. Clinic review may be required before publication.",
     noResults: "No articles match this search.", browse: "Explore the clinic", ask: "Ask the clinic about this service.",
   },
   gu: {
     home: "હોમ", about: "અમારા વિશે", conditions: "તકલીફો", treatments: "સારવારો",
-    knowledge: "જ્ઞાન કેન્દ્ર", gallery: "ગેલેરી", contact: "સંપર્ક", book: "મુલાકાતની વિનંતી",
+    knowledge: "જ્ઞાન કેન્દ્ર", gallery: "ગેલેરી", contact: "સંપર્ક", book: "મુલાકાત માટે વિનંતી",
     learn: "વધુ જાણો", allConditions: "અમે સંભાળીએ છીએ તેવી તકલીફો", allTreatments: "અમારી સારવાર પદ્ધતિઓ",
     read: "લેખ વાંચો", related: "સંબંધિત લેખો", symptoms: "સામાન્ય લક્ષણો",
     factors: "સંભવિત કારણો", approaches: "ફિઝિયોથેરાપી અને સંભાળ",
@@ -216,18 +221,26 @@ export const pageText = {
     noStories: "ક્લિનિકની સામગ્રી અને પ્રકાશનની સંમતિ મળ્યા પછી સાચા દર્દીઓના અનુભવો અહીં મૂકવામાં આવશે.",
     consent: "દર્દીના ફોટા, વિડિયો અથવા શબ્દો પ્રકાશિત કરતાં પહેલાં તેમની જાણકારીપૂર્વકની પરવાનગી લેવામાં આવશે.",
     journey: "તમારી મુલાકાતનાં પગલાં", clinic: "આવકારદાયક સ્થાનિક ક્લિનિક", address: "ક્લિનિકનું સરનામું",
-    opening: "ખુલવાનો સમય", map: "ક્લિનિક તરફથી નકશાની લિંક મળ્યા પછી અહીં ઉમેરાશે.",
-    privacy: "ગોપનીયતા નીતિ", privacyText: "તમે આપેલી માહિતીનો ઉપયોગ માત્ર તમારી મુલાકાતની વિનંતી તપાસવા અને જવાબ આપવા માટે થશે. બુકિંગની વિગતો ક્લિનિકના સર્વર પર સુરક્ષિત રહેશે અને જાહેરમાં ઉપલબ્ધ નહીં હોય. લાગુ પડે ત્યારે તમારી સંમતિથી જ વોટ્સએપ સંપર્ક કરવામાં આવશે. તમારી માહિતી અંગે ચર્ચા કરવા ક્લિનિકનો સંપર્ક કરો.",
+    opening: "ખુલવાનો સમય", map: "ક્લિનિકની સત્તાવાર Google Maps લિંક મળ્યા પછી દિશાનું બટન સક્રિય થશે.",
+    directions: "દિશા મેળવો", localClinic: "વ્યક્તિગત મૂલ્યાંકન અંગે ચર્ચા કરવા ખેરાલુના ક્લિનિકનો સંપર્ક કરો.",
+    share: "શેર કરો", copyLink: "લિંક કૉપી કરો", copied: "લિંક કૉપી થઈ.", copyError: "લિંક કૉપી થઈ શકી નથી. બ્રાઉઝરમાંથી પેજનું સરનામું કૉપી કરો.",
+    social: "અમને અનુસરો", analyticsSettings: "ગોપનીયતા અને એનાલિટિક્સ સેટિંગ્સ",
+    privacy: "ગોપનીયતા નીતિ", privacyText: "તમે આપેલી માહિતીનો ઉપયોગ માત્ર તમારી મુલાકાતની વિનંતી તપાસવા અને જવાબ આપવા માટે થશે. બુકિંગની વિગતો ક્લિનિકના સર્વર પર સુરક્ષિત રહેશે અને જાહેરમાં ઉપલબ્ધ નહીં હોય. લાગુ પડે ત્યારે તમારી સંમતિથી જ વોટ્સએપ સંપર્ક કરવામાં આવશે. વૈકલ્પિક એનાલિટિક્સ ગોઠવેલું હોય તો તે તમારી સંમતિ પછી જ લોડ થાય છે અને માત્ર સામાન્ય પેજ કેટેગરી મેળવે છે; મુલાકાતના પેજ અને ફોર્મની વિગતો મોકલાતી નથી. ફૂટરમાં ગોપનીયતા અને એનાલિટિક્સ સેટિંગ્સથી પસંદગી બદલી શકો છો. તમારી માહિતી અંગે ચર્ચા કરવા ક્લિનિકનો સંપર્ક કરો.",
     articleNotice: "આ શૈક્ષણિક લેખ સામાન્ય માહિતી છે, વ્યક્તિગત નિદાન કે સારવાર યોજના નથી. પ્રકાશન પહેલાં ક્લિનિકની સમીક્ષા જરૂરી હોઈ શકે છે.",
     noResults: "આ શોધ માટે કોઈ લેખ મળ્યો નથી.", browse: "ક્લિનિક વિશે વધુ જાણો", ask: "આ સેવા વિશે ક્લિનિકને પૂછો.",
   },
 } as const;
 
-export function getContentRoute(slug: string): "condition" | "treatment" | "article" | "static" | null {
-  if (conditions.some((item) => item.slug === slug)) return "condition";
-  if (treatments.some((item) => item.slug === slug)) return "treatment";
-  if (articles.some((item) => item.slug === slug && item.reviewed)) return "article";
-  if (["about", "conditions", "treatments", "knowledge-centre", "gallery", "contact", "privacy-policy"].includes(slug)) return "static";
+export function getContentRoute(segments: readonly string[]): "condition" | "treatment" | "article" | "static" | null {
+  if (segments.length === 1 && ["about", "conditions", "treatments", "knowledge-centre", "gallery", "contact", "privacy-policy"].includes(segments[0])) {
+    return "static";
+  }
+  if (segments.length !== 2) return null;
+
+  const [section, slug] = segments;
+  if (section === "conditions" && conditions.some((item) => item.slug === slug)) return "condition";
+  if (section === "treatments" && treatments.some((item) => item.slug === slug)) return "treatment";
+  if (section === "knowledge-centre" && articles.some((item) => item.slug === slug && item.reviewed)) return "article";
   return null;
 }
 

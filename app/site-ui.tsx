@@ -27,6 +27,9 @@ function setSiteLanguage(language: Language) {
   currentLanguage = language;
   if (typeof window !== "undefined") {
     window.localStorage.setItem("shraddha-language", language);
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", language);
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
     document.documentElement.lang = language;
   }
   languageListeners.forEach((listener) => listener());
@@ -79,7 +82,7 @@ export function SiteHeader({ language, setLanguage }: {
     ["/contact", t.contact],
   ];
   const languageButton = (
-    <button className="button secondary" type="button" onClick={() => setLanguage(language === "gu" ? "en" : "gu")} aria-label={language === "gu" ? "Switch to English" : "ગુજરાતીમાં જુઓ"}>
+    <button className="button secondary" type="button" onClick={() => { setLanguage(language === "gu" ? "en" : "gu"); setMenuOpen(false); }} aria-label={language === "gu" ? "Switch to English" : "ગુજરાતીમાં જુઓ"}>
       {language === "gu" ? "EN" : "ગુજ"}
     </button>
   );
@@ -93,17 +96,17 @@ export function SiteHeader({ language, setLanguage }: {
           <span className="brand-copy"><strong>{clinic.name}</strong><span>{language === "gu" ? "વધુ સારું ચાલો, સ્વસ્થ જીવન જીવો." : "Move Better, Live Healthier."}</span></span>
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          {links.map(([href, label]) => <a key={href} href={`${href}${href === "/" ? "" : `?lang=${language}`}`}>{label}</a>)}
+          {links.map(([href, label]) => <a key={href} href={`${href}?lang=${language}`}>{label}</a>)}
           {languageButton}
           {appointment}
         </nav>
-        <button className="menu-toggle" type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "×" : "☰"}</button>
+        <button className="menu-toggle" type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "×" : "☰"}</button>
       </div>
-      {menuOpen && <nav className="mobile-nav" aria-label="Mobile navigation">
-        {links.map(([href, label]) => <a key={href} href={`${href}${href === "/" ? "" : `?lang=${language}`}`} onClick={() => setMenuOpen(false)}>{label}</a>)}
+      <nav className="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation" hidden={!menuOpen}>
+        {links.map(([href, label]) => <a key={href} href={`${href}?lang=${language}`} onClick={() => setMenuOpen(false)}>{label}</a>)}
         {languageButton}
         {appointment}
-      </nav>}
+      </nav>
     </header>
   );
 }
@@ -140,7 +143,13 @@ export function SiteFooter({ language }: { language: Language }) {
               <a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a>
               <a href={`/contact?lang=${language}`}>{t.address}</a>
               <a href={`/book-appointment?lang=${language}`}>{t.book}</a>
+              {clinic.googleBusinessProfileUrl && <a href={clinic.googleBusinessProfileUrl} target="_blank" rel="noreferrer">Google Business Profile</a>}
             </div>
+            {clinic.socialLinks.length > 0 && <div className="footer-social">
+              <h4>{t.social}</h4>
+              <div className="footer-links">{clinic.socialLinks.map((link) => <a href={link.url} key={link.label} target="_blank" rel="noreferrer">{link.label}</a>)}</div>
+            </div>}
+            <button className="footer-action" type="button" onClick={() => window.dispatchEvent(new Event("open-analytics-settings"))}>{t.analyticsSettings}</button>
           </div>
         </div>
         <div className="copyright">© {new Date().getFullYear()} {clinic.name}. {language === "gu" ? "સર્વાધિકાર સુરક્ષિત." : "All rights reserved."}</div>
@@ -152,4 +161,19 @@ export function SiteFooter({ language }: { language: Language }) {
       <a className="button" href={`/book-appointment?lang=${language}`}>{t.book}</a>
     </div>
   </>;
+}
+
+export function DirectionsAction({ language }: { language: Language }) {
+  const text = pageText[language];
+
+  if (clinic.mapsUrl) {
+    return <a className="button secondary" href={clinic.mapsUrl} target="_blank" rel="noreferrer">{text.directions}</a>;
+  }
+
+  return (
+    <div className="directions-action">
+      <button className="button secondary" type="button" disabled>{text.directions}</button>
+      <small>{text.map}</small>
+    </div>
+  );
 }

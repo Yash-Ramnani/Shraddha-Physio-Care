@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { conditions, clinic } from "../../site-data";
+import { isValidAppointmentDate } from "../../booking-rules";
 import {
   appointmentClinicRecipient,
   configuredSlotMinutes,
@@ -31,12 +32,13 @@ function invalidResponse() {
 }
 
 export async function POST(request: Request) {
-  const contentLength = Number(request.headers.get("content-length") || "0");
-  if (contentLength > 8000) return Response.json({ error: "request_too_large" }, { status: 413 });
-
   let input: BookingInput;
   try {
-    input = await request.json() as BookingInput;
+    const body = await request.text();
+    if (new TextEncoder().encode(body).byteLength > 8000) {
+      return Response.json({ error: "request_too_large" }, { status: 413 });
+    }
+    input = JSON.parse(body) as BookingInput;
   } catch {
     return invalidResponse();
   }
@@ -56,9 +58,7 @@ export async function POST(request: Request) {
     (age !== null && (!Number.isInteger(age) || age < 1 || age > 120)) ||
     (gender !== null && !["female", "male", "other", "prefer_not_to_say"].includes(String(gender))) ||
     (!conditions.some((item) => item.slug === selectedCondition) && selectedCondition !== "other") ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-    Number.isNaN(Date.parse(`${date}T00:00:00.000Z`)) ||
-    new Date(`${date}T00:00:00.000Z`).toISOString().slice(0, 10) !== date ||
+    !isValidAppointmentDate(date) ||
     typeof input.whatsappConsent !== "boolean" ||
     input.privacyConsent !== true
   ) return invalidResponse();
