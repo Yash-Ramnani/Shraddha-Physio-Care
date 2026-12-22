@@ -100,23 +100,118 @@ Search Console ownership, sitemap submission and GA4 tracking remain external la
 - Existing homepage content remains in `app/page.tsx`.
 - The interactive homepage is in `app/home-page.tsx`; `app/page.tsx` provides route metadata.
 - The website defaults to Gujarati. The language switcher stores the preference in local storage and links carry `?lang=en` or `?lang=gu`.
-- Article entries have a `reviewed` flag and no publication date by default. Keep articles unpublished until the clinic reviews both language versions; then set `reviewed: true`, supply the approved publication date, and add any new slugs to the generated routes/sitemap through `app/site-data.ts`.
-- Treatment entries include editable media, video, benefits, expectations and related-condition fields. Add a YouTube URL or a local `/videos/...` file only after the clinic supplies the material. The original, large `images/*.MOV` files are not copied or auto-loaded.
-- Gallery photos and the logo are the actual clinic assets. Optimized web copies are in `public/images/`; original files remain in `images/`.
+- Knowledge Centre records support bilingual titles, excerpts and body content, categories, publication status, publication/update dates, a featured image, and author/reviewer details. An article is public only when both `reviewed: true` and `publicationStatus: "published"` are set. Keep author/reviewer details limited to verified information, and review both language versions before publication.
+- Treatment entries and clinic gallery photos are managed centrally in `app/site-data.ts`. Treatment media includes bilingual captions and alt text. Add only clinic-supplied, approved local assets; local videos use controls, do not autoplay, and can include a WebVTT captions track.
+- Gallery photos and the logo are actual clinic assets. Original photographs remain in `images/`; responsive WebP copies are in `public/images/`. The public gallery now includes the treatment area, reception, waiting area and entrance.
 - Set `clinic.mapsUrl` and `clinic.googleBusinessProfileUrl` in `app/site-data.ts` only after the clinic supplies its official URLs. Until then the directions control is visibly disabled; the site does not generate a guessed Maps or profile URL.
 - Add only clinic-approved official social URLs to `clinic.socialLinks`; the footer does not show placeholder accounts.
-- Patient stories remain blank until authentic content and informed publication consent are provided.
+- Patient stories remain blank until authentic bilingual feedback is supplied and publication consent is confirmed. Keep consent records outside this public repository.
+
+## Brand system
+
+The implementation's shared palette and typography tokens are in the global styles in `app/layout.tsx`. Preserve them when adding clinic content or promotional material:
+
+| Use | Value |
+| --- | --- |
+| Navy | `#092f60` |
+| Magenta | `#b80f5e` |
+| Soft pink | `#fce8f2` |
+| Canvas | `#fff8fc` |
+| Ink | `#172b45` |
+| Muted text | `#64748b` |
+| Light border | `#f2c7db` |
+| Body type | Arial / Helvetica; Gujarati uses Noto Sans Gujarati with local system fallbacks |
+| Display type | Georgia / Times New Roman |
+
+- Keep the supplied logo artwork intact: do not recolor, stretch, crop, or add effects. Use the square logo asset with clear space around it.
+- Use navy for headings and structure, magenta for primary actions and small emphasis, soft pink/canvas for restrained section backgrounds, and white for breathing room.
+- Primary actions use `.button`; secondary actions use `.button.secondary`. Keep labels explicit and maintain visible keyboard focus.
+- Keep image framing calm and consistent: clinic and treatment photos use a 4:3 frame with `object-fit: cover`; portraits use a vertical 4:5 frame. Use genuine clinic imagery only.
+- Maintain the existing 1200px content measure, generous section spacing, serif display headings, and simple outline/arrow iconography. Icons must not replace text labels.
+- Respect `prefers-reduced-motion`; do not add autoplaying audio/video or decorative motion that obscures content.
+
+## Physiotherapist profile
+
+The verified public profile data is the name Ramnani Shraddha Bhagavandas (PT) and the qualification Bachelor of Physiotherapy (BPT). The profile component supports a portrait and bilingual biography, but both remain explicit placeholders until the clinic supplies and approves them. Do not add experience, specialties, awards, certifications, memberships, or outcomes without verification.
+
+Portrait handoff: provide a high-quality, well-lit, clinic-approved vertical portrait (around 1200 × 1500 px, WebP or JPEG) and written permission to publish it. Add the optimized local file under `public/images/`, then set `clinic.physiotherapistPortrait` in `app/site-data.ts`. Supply the physiotherapist's approved biography in English and Gujarati before setting `clinic.physiotherapistBiography`.
+
+## Treatment and clinic photo media
+
+Treatment detail pages support multiple media entries per treatment. Add approved content to `treatmentDetails[slug].media` in `app/site-data.ts` with:
+
+- An image under `/images/` or a video under `/videos/` (MP4/WebM), or an owner-supplied YouTube URL.
+- A factual English and Gujarati caption and descriptive English and Gujarati image alt text.
+- A captions WebVTT file for spoken local video where available.
+- Confirmation that the photo/video depicts the actual clinic and that every identifiable person has consented to publication.
+
+The six treatment pages awaiting treatment-specific media are Cupping Therapy, IASTM Therapy, Massage Gun Therapy, Acupuncture Therapy, Taping Therapy, and Manual Therapy. The supplied photographs show clinic spaces and treatment beds, not the procedures themselves. Provide authentic photographs/videos for each service that the clinic actually offers; do not use stock imagery. Keep source images around 1200 × 900 px in WebP/JPEG where practical. Videos use user-initiated controls, `preload="none"`, and no autoplay.
+
+`clinicGallery` stores the current gallery photos, captions, alt text, and category. Its category list supports clinic interior, entrance, reception, treatment area, equipment, and physiotherapy sessions; only categories with real supplied photos appear as filters. New gallery photos should be optimized local files and use bilingual captions/alt descriptions. Never publish identifiable treatment/session photography without specific informed permission.
+
+The clinic photo gallery uses a native dialog lightbox: keyboard users can open/close it, Escape closes it, and left/right arrows or labeled buttons move between photos. Keep images lazy-loaded in the grid and use the existing Next.js image component.
+
+## Knowledge Centre editorial workflow
+
+The editorial model is in `app/site-data.ts`. It supports bilingual title, excerpt and body, a category, featured image, verified author/reviewer details, `reviewed`, `publicationStatus`, publication `date`, and `updatedAt`. Optional publication metadata is keyed by slug in `articleEditorialBySlug`.
+
+Suggested categories are Back and Spine Health, Neck and Shoulder Health, Knee and Joint Health, Posture and Ergonomics, Physiotherapy Awareness, Rehabilitation Education, and Injury Prevention. Assign a category slug from `articleCategories`.
+
+Drafts remain absent from routes, sitemap, homepage, category filters and Article structured data. Publish only after a qualified clinic reviewer approves both language versions: set the draft's `reviewed: true`, add its approved publication `date`, and add a slug-keyed entry to `articleEditorialBySlug` with `publicationStatus: "published"` and any verified author/reviewer, `featuredImage`, or `updatedAt` fields. Both `reviewed` and `publicationStatus` are required for public routes. Set `updatedAt` when substantive edits are reviewed. Do not label AI-generated text as clinically reviewed or publish guaranteed recovery claims. Keep featured images supplied and approved by the clinic.
+
+## Google Business Profile preparation
+
+The website does not create, claim, verify, or optimize the external profile. The clinic owner should confirm each item before publishing it:
+
+- Business name: **Shraddha Physio Care**, consistently formatted on the website and profile.
+- Address: **Kharikui, Near Jhulelal Mandir, Main Bajar, Kheralu 384325, Gujarat, India**.
+- Contact: **+91 8511680034**.
+- Opening hours: **10:00 AM–2:00 PM and 4:00 PM–6:00 PM**; confirm weekly closures and holiday hours with the owner before adding them.
+- Primary category suggestion: choose the closest available **Physiotherapist / Physical therapist** category in the live Google interface; add other categories only if they accurately describe the clinic.
+- List only the six clinic-confirmed treatments and services, and use the approved descriptions on this site.
+- The website gallery already includes authentic clinic interior, treatment-area, reception, waiting-area and entrance photographs. Add equipment close-ups or session photos only when supplied and approved; obtain specific permission for every identifiable person.
+- Use the supplied logo and an owner-approved cover image. Use the final production website URL and the official Google Maps directions URL.
+- Complete ownership and verification in the clinic's Google account. No external profile status is asserted here.
+
+Suggested English business description:
+
+> Shraddha Physio Care is a physiotherapy clinic in Kheralu, Gujarat. Visit us at Kharikui, Near Jhulelal Mandir, Main Bajar, Kheralu 384325. Contact the clinic to discuss physiotherapy services, opening hours, and an appointment request.
+
+Suggested Gujarati business description:
+
+> શ્રદ્ધા ફિઝિયો કેર ખેરાલુ, ગુજરાતમાં આવેલું ફિઝિયોથેરાપી ક્લિનિક છે. સરનામું: ખારીકુઈ, ઝુલેલાલ મંદિર પાસે, મેઈન બજાર, ખેરાલુ 384325. ફિઝિયોથેરાપી સેવાઓ, ક્લિનિકના સમય અને મુલાકાતની વિનંતી અંગે ચર્ચા કરવા ક્લિનિકનો સંપર્ક કરો.
+
+The owner should confirm both descriptions and translate/review any future service descriptions before using them in the profile.
+
+## Social media and testimonials
+
+Only add the clinic's official Instagram/Facebook URLs to `clinic.socialLinks` after the owner supplies and authorizes them. Do not create accounts, publish posts, or embed third-party widgets as part of this repository change. Existing treatment/article share controls and Open Graph metadata are available.
+
+Suggested content themes (not published posts):
+
+- Physiotherapy awareness and the patient visit process.
+- Posture and ergonomics.
+- Back/spine and knee/joint health.
+- Clinic introduction and authentic facility photographs.
+- Physiotherapist introduction using only the approved profile.
+- Treatment education using approved clinic footage and cautious, individually qualified language.
+- General patient awareness, injury prevention, and rehabilitation guidance reviewed by the clinic.
+
+The testimonial layout accepts a bilingual quote and optional approved attribution. A testimonial is rendered only when publication consent is confirmed and both language versions are present. Add only final, consented copy to the public content model; keep signed consent documents and patient records outside source control. Use an anonymous attribution unless the patient explicitly approves identification. Never include private health details or identifiable media without separate, specific permission.
 
 ## Clinic-owner content checklist
 
 Provide and approve these items before publishing corresponding content:
 
-- [ ] A current physiotherapist portrait and permission to publish it.
-- [ ] Clinic-approved treatment photographs or videos, with permission for each identifiable person shown.
-- [ ] Knowledge Centre articles reviewed and approved in both Gujarati and English.
-- [ ] Genuine patient testimonials, with each patient's informed permission for the exact words and any accompanying media.
-- [ ] The clinic's official Google Maps directions URL.
-- [ ] The clinic's official Google Business Profile URL and official social media URLs, if the clinic wants them linked.
+- [ ] A current vertical physiotherapist portrait, permission to publish it, and a short clinic-approved biography in English and Gujarati.
+- [ ] Genuine photographs or videos for each offered treatment: Cupping Therapy, IASTM Therapy, Massage Gun Therapy, Acupuncture Therapy, Taping Therapy, and Manual Therapy. Include factual bilingual captions and alt text, and captions for spoken video where available.
+- [x] Clinic interior, reception, treatment-area, waiting-area, and entrance photographs supplied and integrated in the website gallery.
+- [ ] Supply treatment-specific photographs/videos for each offered treatment, plus equipment close-ups or physiotherapy-session photos only where available. Get specific permission for every identifiable person.
+- [ ] Knowledge Centre article text reviewed and approved in both Gujarati and English, with the verified reviewer/contributor details and reviewed dates.
+- [ ] Genuine patient testimonials in both languages and each patient's informed permission for the exact words, attribution, and any accompanying media.
+- [ ] Confirmation of the public name, address, telephone number, hours, GBP business description, and the closest accurate GBP category.
+- [ ] The clinic's official Google Maps directions URL and Google Business Profile URL.
+- [ ] Official Instagram/Facebook URLs, if the clinic authorizes them to be linked.
 - [ ] Meta-approved WhatsApp booking and reminder utility templates, including the exact language, parameter order and recipient confirmation.
 
 Until supplied and reviewed, keep portrait/media/story placeholders intentional and do not publish draft articles.
@@ -164,7 +259,7 @@ This project does not claim legal or regulatory compliance. The privacy notice i
 ### D. Clinic content and brand
 
 - [ ] Provide an approved physiotherapist portrait and publication permission.
-- [ ] Provide clinic-approved treatment photographs/videos and permissions for identifiable people.
+- [ ] Provide genuine treatment-specific photographs/videos and permissions for identifiable people; the existing gallery photos show clinic spaces, not treatment procedures.
 - [ ] Review and approve each Gujarati and English Knowledge Centre article before setting `reviewed: true`.
 - [ ] Provide genuine patient testimonials and informed consent for the exact content.
 - [ ] Supply official Google Maps, Business Profile and social media URLs; no placeholder accounts are linked.

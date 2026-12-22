@@ -22,10 +22,12 @@ export const clinic = {
     en: "Bachelor of Physiotherapy (BPT)",
     gu: "બેચલર ઑફ ફિઝિયોથેરાપી (BPT)",
   } satisfies Bilingual,
+  physiotherapistPortrait: null as string | null,
+  physiotherapistBiography: null as Bilingual | null,
   hours: [
-    { en: "Morning", gu: "સવાર", time: "10:00 AM – 2:00 PM" },
-    { en: "Break", gu: "વિરામ", time: "2:00 PM – 4:00 PM" },
-    { en: "Evening", gu: "સાંજ", time: "4:00 PM – 6:00 PM" },
+    { en: "Morning", gu: "સવાર", time: "10:00 AM – 2:00 PM", isOpen: true },
+    { en: "Break", gu: "વિરામ", time: "2:00 PM – 4:00 PM", isOpen: false },
+    { en: "Evening", gu: "સાંજ", time: "4:00 PM – 6:00 PM", isOpen: true },
   ],
 };
 
@@ -117,15 +119,30 @@ export const treatments = [
   { slug: "manual-therapy", title: { en: "Manual Therapy", gu: "મેન્યુઅલ થેરાપી" }, description: { en: "The physiotherapist can discuss whether a manual approach is suitable following an individual assessment.", gu: "વ્યક્તિગત મૂલ્યાંકન પછી મેન્યુઅલ પદ્ધતિ યોગ્ય છે કે નહીં તે અંગે ફિઝિયોથેરાપિસ્ટ ચર્ચા કરી શકે છે." } },
 ] as const;
 
-export const treatmentDetails: Record<string, {
-  image: string | null;
-  videoUrl: string;
+export type TreatmentMedia =
+  | {
+  type: "image";
+  src: string;
+  alt: Bilingual;
+  caption: Bilingual;
+}
+  | {
+  type: "video";
+  src: string;
+  alt: Bilingual;
+  caption: Bilingual;
+  captions?: { src: string; language: Language } | null;
+};
+
+export type TreatmentDetail = {
+  media: TreatmentMedia[];
   potentialBenefits: Bilingual;
   whatToExpect: Bilingual;
   relatedConditions: string[];
-}> = Object.fromEntries(treatments.map((treatment) => [treatment.slug, {
-  image: null,
-  videoUrl: "",
+};
+
+export const treatmentDetails: Record<string, TreatmentDetail> = Object.fromEntries(treatments.map((treatment) => [treatment.slug, {
+  media: [],
   potentialBenefits: {
     en: "Potential benefits depend on individual assessment. Ask the physiotherapist whether this service is appropriate for you.",
     gu: "સંભવિત લાભ વ્યક્તિગત મૂલ્યાંકન પર આધારિત છે. આ સેવા તમારા માટે યોગ્ય છે કે નહીં તે ફિઝિયોથેરાપિસ્ટને પૂછો.",
@@ -136,6 +153,115 @@ export const treatmentDetails: Record<string, {
   },
   relatedConditions: [],
 }]));
+
+export const galleryCategories = [
+  { slug: "clinic-interior", title: { en: "Clinic interior", gu: "ક્લિનિકની અંદરની જગ્યા" } },
+  { slug: "clinic-entrance", title: { en: "Clinic entrance", gu: "ક્લિનિકનો પ્રવેશદ્વાર" } },
+  { slug: "reception", title: { en: "Reception", gu: "રિસેપ્શન" } },
+  { slug: "treatment-area", title: { en: "Treatment area", gu: "સારવારની જગ્યા" } },
+  { slug: "equipment", title: { en: "Equipment", gu: "સાધનો" } },
+  { slug: "physiotherapy-sessions", title: { en: "Physiotherapy sessions", gu: "ફિઝિયોથેરાપી સત્રો" } },
+] as const;
+
+export type ClinicGalleryPhoto = {
+  id: string;
+  src: string;
+  width: number;
+  height: number;
+  category: (typeof galleryCategories)[number]["slug"];
+  alt: Bilingual;
+  caption: Bilingual;
+};
+
+export const clinicGallery: ClinicGalleryPhoto[] = [
+  {
+    id: "treatment-room",
+    src: "/images/clinic-room.jpg",
+    width: 2000,
+    height: 1500,
+    category: "treatment-area",
+    alt: { en: "Treatment room at Shraddha Physio Care, Kheralu", gu: "ખેરાલુ સ્થિત શ્રદ્ધા ફિઝિયો કેરનો સારવાર ખંડ" },
+    caption: { en: "Treatment room", gu: "સારવાર ખંડ" },
+  },
+  {
+    id: "reception",
+    src: "/images/clinic-reception.webp",
+    width: 1125,
+    height: 1500,
+    category: "reception",
+    alt: { en: "Reception desk and visitor chair inside the clinic", gu: "ક્લિનિકની અંદર રિસેપ્શન ડેસ્ક અને મુલાકાતીઓ માટેની ખુરશી" },
+    caption: { en: "Reception", gu: "રિસેપ્શન" },
+  },
+  {
+    id: "clinic-entrance",
+    src: "/images/clinic-front.jpg",
+    width: 2000,
+    height: 1500,
+    category: "clinic-entrance",
+    alt: { en: "Shraddha Physio Care clinic entrance in Kheralu", gu: "ખેરાલુમાં શ્રદ્ધા ફિઝિયો કેરનો પ્રવેશદ્વાર" },
+    caption: { en: "Clinic entrance", gu: "ક્લિનિકનો પ્રવેશદ્વાર" },
+  },
+  {
+    id: "waiting-area",
+    src: "/images/clinic-waiting-area.webp",
+    width: 1800,
+    height: 1350,
+    category: "clinic-interior",
+    alt: { en: "Waiting area with chairs and a sofa inside the clinic", gu: "ક્લિનિકની અંદર ખુરશીઓ અને સોફા સાથે રાહ જોવાની જગ્યા" },
+    caption: { en: "Waiting area", gu: "રાહ જોવાની જગ્યા" },
+  },
+  {
+    id: "treatment-area-1",
+    src: "/images/clinic-treatment-area-1.webp",
+    width: 1800,
+    height: 1350,
+    category: "treatment-area",
+    alt: { en: "Several treatment beds in the clinic room", gu: "ક્લિનિકના રૂમમાં સારવાર માટેના અનેક બેડ" },
+    caption: { en: "Treatment area", gu: "સારવારની જગ્યા" },
+  },
+  {
+    id: "treatment-area-2",
+    src: "/images/clinic-treatment-area-2.webp",
+    width: 1125,
+    height: 1500,
+    category: "treatment-area",
+    alt: { en: "Curtained treatment beds inside the clinic", gu: "ક્લિનિકની અંદર પડદા સાથેના સારવાર બેડ" },
+    caption: { en: "Treatment tables", gu: "સારવારના બેડ" },
+  },
+  {
+    id: "treatment-area-3",
+    src: "/images/clinic-treatment-area-3.webp",
+    width: 1800,
+    height: 1350,
+    category: "treatment-area",
+    alt: { en: "Treatment beds and equipment in a clinic room", gu: "ક્લિનિકના રૂમમાં સારવારના બેડ અને સાધનો" },
+    caption: { en: "Treatment area with equipment", gu: "સાધનો સાથે સારવારની જગ્યા" },
+  },
+  {
+    id: "reception-desk",
+    src: "/images/clinic-reception-desk.webp",
+    width: 1125,
+    height: 1500,
+    category: "reception",
+    alt: { en: "Clinic reception desk and seating area", gu: "ક્લિનિકનું રિસેપ્શન ડેસ્ક અને બેસવાની જગ્યા" },
+    caption: { en: "Reception desk", gu: "રિસેપ્શન ડેસ્ક" },
+  },
+];
+
+export type PatientTestimonial = {
+  id: string;
+  quote: Bilingual;
+  attribution: Bilingual | null;
+  publicationConsentConfirmed: boolean;
+};
+
+export const testimonials: PatientTestimonial[] = [];
+
+export function getPublishableTestimonials(items: readonly PatientTestimonial[] = testimonials) {
+  return items.filter((item) =>
+    item.publicationConsentConfirmed && item.quote.en.trim() !== "" && item.quote.gu.trim() !== "",
+  );
+}
 
 export const journey = [
   { en: "Initial consultation", gu: "પ્રારંભિક મુલાકાત", icon: "01" },
@@ -169,18 +295,87 @@ export const faqs = [
   },
   {
     question: { en: "Where is the clinic and when is it open?", gu: "ક્લિનિક ક્યાં છે અને ક્યારે ખુલ્લું રહે છે?" },
-    answer: { en: "Shraddha Physio Care is at Kharikui, Near Jhulelal Mandir, Main Bajar, Kheralu, Gujarat – 384325. Hours are 10 AM–2 PM and 4 PM–6 PM; call to confirm holiday availability.", gu: "શ્રદ્ધા ફિઝિયો કેર ખારીકુઈ, ઝુલેલાલ મંદિર પાસે, મેઈન બજાર, ખેરાલુ, ગુજરાત – 384325 ખાતે છે. સમય સવારે 10–2 અને સાંજે 4–6 છે; રજાના દિવસે ખુલ્લું છે કે નહીં તે જાણવા કૉલ કરો." },
+    answer: { en: "Shraddha Physio Care is in Kheralu, Gujarat. See the contact page for the address and current opening hours; call to confirm holiday availability.", gu: "શ્રદ્ધા ફિઝિયો કેર ખેરાલુ, ગુજરાતમાં છે. સરનામું અને ક્લિનિકનો સમય જાણવા સંપર્ક પેજ જુઓ; રજાના દિવસે ખુલ્લું છે કે નહીં તે જાણવા કૉલ કરો." },
   },
 ] as const;
 
-export const articles = [
+export const articleCategories = [
+  { slug: "back-spine-health", title: { en: "Back and spine health", gu: "પીઠ અને રીઢનું સ્વાસ્થ્ય" } },
+  { slug: "neck-shoulder-health", title: { en: "Neck and shoulder health", gu: "ગરદન અને ખભાનું સ્વાસ્થ્ય" } },
+  { slug: "knee-joint-health", title: { en: "Knee and joint health", gu: "ઘૂંટણ અને સાંધાનું સ્વાસ્થ્ય" } },
+  { slug: "posture-ergonomics", title: { en: "Posture and ergonomics", gu: "બેસવાની રીત અને કાર્યસ્થળની ગોઠવણી" } },
+  { slug: "physiotherapy-awareness", title: { en: "Physiotherapy awareness", gu: "ફિઝિયોથેરાપી જાગૃતિ" } },
+  { slug: "rehabilitation-education", title: { en: "Rehabilitation education", gu: "પુનર્વસન અંગેની માહિતી" } },
+  { slug: "injury-prevention", title: { en: "Injury prevention", gu: "ઈજા નિવારણ" } },
+] as const;
+
+export type ArticleContributor = {
+  name: string;
+  qualification: string | null;
+};
+
+export type KnowledgeArticle = {
+  slug: string;
+  reviewed: boolean;
+  publicationStatus: "draft" | "published";
+  category: Bilingual;
+  categorySlug: string;
+  date: string | null;
+  updatedAt: string | null;
+  minutes: number;
+  title: Bilingual;
+  excerpt: Bilingual;
+  body: Record<Language, string[]>;
+  featuredImage: string | null;
+  author: ArticleContributor | null;
+  reviewer: ArticleContributor | null;
+};
+
+const articleCategoryByName: Record<string, (typeof articleCategories)[number]["slug"]> = {
+  "Back Care": "back-spine-health",
+  Posture: "posture-ergonomics",
+  "Joint Health": "knee-joint-health",
+  Physiotherapy: "physiotherapy-awareness",
+  Rehabilitation: "rehabilitation-education",
+  "General Physiotherapy": "physiotherapy-awareness",
+};
+
+const articleDrafts = [
   { slug: "understanding-back-discomfort", reviewed: false, category: { en: "Back Care", gu: "પીઠની સંભાળ" }, date: null, minutes: 3, title: { en: "Understanding back discomfort", gu: "કમરની અસ્વસ્થતાને સમજીએ" }, excerpt: { en: "A starting point for understanding back discomfort and deciding when to seek an assessment.", gu: "કમરની અસ્વસ્થતા સમજવા અને મૂલ્યાંકન ક્યારે કરાવવું તે નક્કી કરવા માટેની પ્રાથમિક માહિતી." }, body: { en: ["Back discomfort can have different causes, and an online article cannot identify the cause for an individual. Notice how symptoms relate to activity and daily routines.", "A physiotherapist or doctor can discuss your symptoms and assess your needs. Seek urgent medical care for severe or rapidly worsening symptoms or other concerning changes."], gu: ["કમરની અસ્વસ્થતાનાં અલગ અલગ કારણો હોઈ શકે છે; ઓનલાઇન લેખ વ્યક્તિગત કારણ નક્કી કરી શકતો નથી. લક્ષણો પ્રવૃત્તિ અને રોજિંદા કામ સાથે કેવી રીતે જોડાય છે તે નોંધો.", "ફિઝિયોથેરાપિસ્ટ અથવા ડૉક્ટર સાથે લક્ષણો અને જરૂરિયાતો અંગે ચર્ચા કરો. ગંભીર અથવા ઝડપથી વધતાં લક્ષણો કે અન્ય ચિંતાજનક ફેરફાર હોય તો તાત્કાલિક તબીબી સહાય લો."] } },
   { slug: "neck-comfort-at-work", reviewed: false, category: { en: "Posture", gu: "બેસવાની રીત" }, date: null, minutes: 3, title: { en: "Neck comfort during desk work", gu: "ડેસ્ક પર કામ કરતી વખતે ગરદનનો આરામ" }, excerpt: { en: "Small changes to your work routine may help make desk time more comfortable.", gu: "કામની દિનચર્યામાં નાના ફેરફારો ડેસ્ક પરનો સમય વધુ અનુકૂળ બનાવવામાં મદદ કરી શકે છે." }, body: { en: ["There is no single perfect sitting posture for everyone. Changing position from time to time and setting up a comfortable work area are practical options.", "If neck discomfort persists, changes or concerns you, seek an individual assessment rather than relying on general online guidance."], gu: ["દરેક માટે બેસવાની એક જ યોગ્ય રીત હોતી નથી. સમયાંતરે સ્થિતિ બદલવી અને કામ કરવાની જગ્યા અનુકૂળ રાખવી ઉપયોગી બની શકે છે.", "ગરદનની અસ્વસ્થતા ચાલુ રહે, બદલાય અથવા ચિંતા થાય તો સામાન્ય ઓનલાઇન માહિતી પર આધાર રાખવાને બદલે વ્યક્તિગત મૂલ્યાંકન કરાવો."] } },
   { slug: "knee-health-and-movement", reviewed: false, category: { en: "Joint Health", gu: "સાંધાનું સ્વાસ્થ્ય" }, date: null, minutes: 3, title: { en: "Knee health and everyday movement", gu: "ઘૂંટણનું સ્વાસ્થ્ય અને રોજિંદી હિલચાલ" }, excerpt: { en: "Learn why knee symptoms and activity needs can vary from one person to another.", gu: "ઘૂંટણનાં લક્ષણો અને પ્રવૃત્તિની જરૂરિયાતો વ્યક્તિ પ્રમાણે કેમ બદલાય છે તે જાણો." }, body: { en: ["Knee discomfort has many possible causes. Activity, health history and the nature of the symptoms all matter when deciding what support may be appropriate.", "A clinician can discuss your concerns and help you decide whether further assessment or care is appropriate."], gu: ["ઘૂંટણની અસ્વસ્થતાનાં ઘણાં સંભવિત કારણો હોઈ શકે છે. કઈ સહાય યોગ્ય છે તે નક્કી કરતી વખતે પ્રવૃત્તિ, સ્વાસ્થ્ય ઇતિહાસ અને લક્ષણોનો પ્રકાર મહત્ત્વનો છે.", "નિષ્ણાત તમારી ચિંતાઓ અંગે ચર્ચા કરી શકે છે અને વધુ મૂલ્યાંકન અથવા સંભાળની જરૂર છે કે નહીં તે નક્કી કરવામાં મદદ કરી શકે છે."] } },
   { slug: "what-to-expect-from-physiotherapy", reviewed: false, category: { en: "Physiotherapy", gu: "ફિઝિયોથેરાપી" }, date: null, minutes: 4, title: { en: "What to expect from physiotherapy", gu: "ફિઝિયોથેરાપી વખતે શું અપેક્ષા રાખવી" }, excerpt: { en: "A general introduction to an initial consultation and an individual physiotherapy assessment.", gu: "પ્રારંભિક મુલાકાત અને વ્યક્તિગત ફિઝિયોથેરાપી મૂલ્યાંકનનો સામાન્ય પરિચય." }, body: { en: ["An initial visit commonly includes a conversation about your concerns, relevant history and goals. The physiotherapist may then assess movement and discuss possible next steps.", "The exact process depends on your needs. Ask questions and share any medical advice or precautions relevant to your care."], gu: ["પ્રારંભિક મુલાકાતમાં સામાન્ય રીતે તમારી તકલીફો, સંબંધિત ઇતિહાસ અને હેતુઓ અંગે ચર્ચા થાય છે. ત્યારબાદ ફિઝિયોથેરાપિસ્ટ હલનચલનનું મૂલ્યાંકન કરીને આગળનાં વિકલ્પો સમજાવી શકે છે.", "ચોક્કસ પ્રક્રિયા તમારી જરૂરિયાત પર આધારિત હોય છે. તમારી સંભાળ માટે સંબંધિત તબીબી સલાહ અથવા સાવચેતી જણાવો અને પ્રશ્નો પૂછો."] } },
   { slug: "planning-a-return-to-activity", reviewed: false, category: { en: "Rehabilitation", gu: "પુનર્વસન" }, date: null, minutes: 3, title: { en: "Planning a return to activity", gu: "પ્રવૃત્તિ ફરી શરૂ કરવાનું આયોજન" }, excerpt: { en: "Returning to activity after a setback is individual and should reflect your circumstances.", gu: "તકલીફ પછી પ્રવૃત્તિ ફરી શરૂ કરવી વ્યક્તિગત હોય છે અને તમારી પરિસ્થિતિને અનુરૂપ હોવી જોઈએ." }, body: { en: ["A return-to-activity plan depends on the reason for the interruption, your current symptoms and any medical guidance. A single timetable will not fit everyone.", "If you have had surgery or a significant injury, follow your treating clinician's instructions and ask before changing your activity."], gu: ["પ્રવૃત્તિ ફરી શરૂ કરવાની યોજના વિરામનું કારણ, હાલનાં લક્ષણો અને તબીબી માર્ગદર્શન પર આધારિત છે. એક જ સમયપત્રક દરેકને લાગુ પડતું નથી.", "ઓપરેશન અથવા ગંભીર ઈજા થઈ હોય તો સારવાર કરતા નિષ્ણાતની સૂચનાઓ પાળો અને પ્રવૃત્તિમાં ફેરફાર કરતાં પહેલાં પૂછો."] } },
   { slug: "when-to-seek-an-assessment", reviewed: false, category: { en: "General Physiotherapy", gu: "સામાન્ય ફિઝિયોથેરાપી" }, date: null, minutes: 3, title: { en: "When to seek a physiotherapy assessment", gu: "ફિઝિયોથેરાપી મૂલ્યાંકન ક્યારે કરાવવું" }, excerpt: { en: "Understand when discussing movement concerns with a qualified professional may be useful.", gu: "હલનચલન અંગેની તકલીફો નિષ્ણાત સાથે ક્યારે ચર્ચવી તે સમજીએ." }, body: { en: ["Consider seeking advice when pain or movement changes affect everyday activities, persist, or cause concern. The appropriate professional depends on your symptoms and medical history.", "Sudden severe symptoms, a serious injury, or other urgent warning signs should be assessed through appropriate medical services."], gu: ["દુખાવો અથવા હલનચલનમાં ફેરફાર રોજિંદા કામને અસર કરે, ચાલુ રહે અથવા ચિંતા ઊભી કરે ત્યારે સલાહ લેવાનું વિચારો. યોગ્ય નિષ્ણાત તમારા લક્ષણો અને તબીબી ઇતિહાસ પર આધારિત છે.", "અચાનક ગંભીર લક્ષણો, મોટી ઈજા અથવા અન્ય તાત્કાલિક ચેતવણીનાં ચિહ્નો હોય તો યોગ્ય તબીબી સેવાઓ દ્વારા તપાસ કરાવો."] } },
-] as const;
+];
+
+type ArticleEditorialMetadata = Pick<
+  KnowledgeArticle,
+  "publicationStatus" | "updatedAt" | "featuredImage" | "author" | "reviewer"
+>;
+
+export const articleEditorialBySlug: Partial<Record<string, ArticleEditorialMetadata>> = {};
+
+export const articles: KnowledgeArticle[] = articleDrafts.map((article) => {
+  const categorySlug = articleCategoryByName[article.category.en];
+  const category = articleCategories.find((item) => item.slug === categorySlug);
+  if (!category) throw new Error(`Unknown article category: ${article.category.en}`);
+  const editorial = articleEditorialBySlug[article.slug];
+  return {
+    ...article,
+    category: category.title,
+    categorySlug: category.slug,
+    publicationStatus: editorial?.publicationStatus ?? "draft",
+    updatedAt: editorial?.updatedAt ?? null,
+    featuredImage: editorial?.featuredImage ?? null,
+    author: editorial?.author ?? null,
+    reviewer: editorial?.reviewer ?? null,
+  };
+});
+
+export function isArticlePublished(article: Pick<KnowledgeArticle, "reviewed" | "publicationStatus">) {
+  return article.reviewed && article.publicationStatus === "published";
+}
 
 export const pageText = {
   en: {
@@ -193,10 +388,30 @@ export const pageText = {
     appointment: "Request an appointment", whatsapp: "WhatsApp the clinic", call: "Call the clinic",
     pending: "Requests are subject to clinic review. Your appointment is not confirmed until the clinic contacts you.",
     search: "Search articles", allCategories: "All topics", reviewed: "Educational information. Please consult the clinic for individual guidance.",
-    video: "Treatment video", videoPlaceholder: "Clinic video will be added when supplied.",
+    video: "Treatment media",
     benefits: "Discussion points", whatToExpect: "What to expect", stories: "Patient stories",
-    noStories: "Genuine patient experiences will appear here when the clinic provides content and permission to publish.",
-    consent: "Patient photographs, videos or words will only be published with the individual's informed permission.",
+    noStories: "Approved patient feedback will be added only after the clinic receives and records the patient's informed permission.",
+    consent: "Patient words or photographs are shown only after the clinic confirms permission for the exact material and its publication.",
+    articlesPending: "Educational articles will appear after clinic review and approval in both languages.",
+    updated: "Updated",
+    author: "Author",
+    reviewer: "Reviewed by",
+    portraitPending: "A clinic-approved portrait will be added when supplied.",
+    biographyPending: "A personal introduction approved by the physiotherapist will be added when supplied.",
+    profileTitle: "Meet the physiotherapist",
+    profileIntro: "Physiotherapy and rehabilitation at Shraddha Physio Care in Kheralu.",
+    profileEyebrow: "Your physiotherapist",
+    portraitAlt: "Portrait of the physiotherapist",
+    viewPhoto: "View photograph",
+    closePhoto: "Close photograph",
+    previousPhoto: "Previous photograph",
+    nextPhoto: "Next photograph",
+    allPhotos: "All photographs",
+    galleryCategories: "Filter clinic photographs by category",
+    photoViewer: "Clinic photograph viewer",
+    noPhotos: "No photographs are available in this category yet.",
+    treatmentMediaPending: "Clinic photographs or videos for this treatment will be added after they are supplied and approved.",
+    mediaError: "This media file could not be displayed. Check the approved local file path and format.",
     journey: "Your visit, step by step", clinic: "A welcoming local clinic", address: "Clinic address",
     opening: "Opening hours", map: "The directions button will be enabled when the clinic provides its official Google Maps URL.",
     directions: "Get directions", localClinic: "Contact our Kheralu clinic to discuss an individual assessment.",
@@ -216,10 +431,30 @@ export const pageText = {
     appointment: "મુલાકાત માટે વિનંતી", whatsapp: "ક્લિનિકને વોટ્સએપ કરો", call: "ક્લિનિકને કૉલ કરો",
     pending: "વિનંતીની સમીક્ષા ક્લિનિક કરશે. ક્લિનિકનો સંપર્ક ન થાય ત્યાં સુધી તમારી મુલાકાત નક્કી ગણાતી નથી.",
     search: "લેખ શોધો", allCategories: "બધા વિષયો", reviewed: "શૈક્ષણિક માહિતી. વ્યક્તિગત માર્ગદર્શન માટે ક્લિનિકની સલાહ લો.",
-    video: "સારવારનો વિડિયો", videoPlaceholder: "ક્લિનિક તરફથી વિડિયો મળ્યા પછી અહીં ઉમેરવામાં આવશે.",
+    video: "સારવારની તસવીરો અને વિડિયો",
     benefits: "ચર્ચાના મુદ્દા", whatToExpect: "શું અપેક્ષા રાખવી", stories: "દર્દીઓના અનુભવો",
-    noStories: "ક્લિનિકની સામગ્રી અને પ્રકાશનની સંમતિ મળ્યા પછી સાચા દર્દીઓના અનુભવો અહીં મૂકવામાં આવશે.",
-    consent: "દર્દીના ફોટા, વિડિયો અથવા શબ્દો પ્રકાશિત કરતાં પહેલાં તેમની જાણકારીપૂર્વકની પરવાનગી લેવામાં આવશે.",
+    noStories: "દર્દીની જાણકારીપૂર્વકની સંમતિ મેળવ્યા અને નોંધ્યા પછી જ મંજૂર પ્રતિસાદ ઉમેરવામાં આવશે.",
+    consent: "દર્દીના શબ્દો અથવા ફોટા ચોક્કસ સામગ્રીના પ્રકાશન માટે ક્લિનિક સંમતિની પુષ્ટિ કરે ત્યાર પછી જ બતાવવામાં આવશે.",
+    articlesPending: "બંને ભાષામાં ક્લિનિકની સમીક્ષા અને મંજૂરી પછી શૈક્ષણિક લેખો અહીં પ્રકાશિત થશે.",
+    updated: "સુધારેલ",
+    author: "લેખક",
+    reviewer: "સમીક્ષક",
+    portraitPending: "ક્લિનિક દ્વારા મંજૂર કરેલો ફોટો મળ્યા પછી અહીં ઉમેરવામાં આવશે.",
+    biographyPending: "ફિઝિયોથેરાપિસ્ટ દ્વારા મંજૂર કરાયેલ વ્યક્તિગત પરિચય મળ્યા પછી ઉમેરવામાં આવશે.",
+    profileTitle: "ફિઝિયોથેરાપિસ્ટને મળો",
+    profileIntro: "ખેરાલુના શ્રદ્ધા ફિઝિયો કેરમાં ફિઝિયોથેરાપી અને પુનર્વસન સેવા.",
+    profileEyebrow: "તમારા ફિઝિયોથેરાપિસ્ટ",
+    portraitAlt: "ફિઝિયોથેરાપિસ્ટનો ફોટો",
+    viewPhoto: "ફોટો જુઓ",
+    closePhoto: "ફોટો બંધ કરો",
+    previousPhoto: "પહેલાનો ફોટો",
+    nextPhoto: "આગળનો ફોટો",
+    allPhotos: "બધા ફોટા",
+    galleryCategories: "કેટેગરી પ્રમાણે ક્લિનિકના ફોટા જુઓ",
+    photoViewer: "ક્લિનિકના ફોટા જોવાની વિન્ડો",
+    noPhotos: "આ કેટેગરીમાં હજી કોઈ ફોટો ઉપલબ્ધ નથી.",
+    treatmentMediaPending: "આ સારવારની તસવીરો અથવા વિડિયો ક્લિનિક દ્વારા પૂરા પાડ્યા અને મંજૂર કર્યા પછી ઉમેરવામાં આવશે.",
+    mediaError: "આ મીડિયા બતાવી શકાયું નથી. મંજૂર કરેલી સ્થાનિક ફાઇલનું સરનામું અને ફોર્મેટ તપાસો.",
     journey: "તમારી મુલાકાતનાં પગલાં", clinic: "આવકારદાયક સ્થાનિક ક્લિનિક", address: "ક્લિનિકનું સરનામું",
     opening: "ખુલવાનો સમય", map: "ક્લિનિકની સત્તાવાર Google Maps લિંક મળ્યા પછી દિશાનું બટન સક્રિય થશે.",
     directions: "દિશા મેળવો", localClinic: "વ્યક્તિગત મૂલ્યાંકન અંગે ચર્ચા કરવા ખેરાલુના ક્લિનિકનો સંપર્ક કરો.",
@@ -240,13 +475,13 @@ export function getContentRoute(segments: readonly string[]): "condition" | "tre
   const [section, slug] = segments;
   if (section === "conditions" && conditions.some((item) => item.slug === slug)) return "condition";
   if (section === "treatments" && treatments.some((item) => item.slug === slug)) return "treatment";
-  if (section === "knowledge-centre" && articles.some((item) => item.slug === slug && item.reviewed)) return "article";
+  if (section === "knowledge-centre" && articles.some((item) => item.slug === slug && isArticlePublished(item))) return "article";
   return null;
 }
 
 export const routeSlugs = [
   "about", "conditions", ...conditions.map((item) => `conditions/${item.slug}`),
   "treatments", ...treatments.map((item) => `treatments/${item.slug}`),
-  "knowledge-centre", ...articles.filter((item) => item.reviewed).map((item) => `knowledge-centre/${item.slug}`),
+  "knowledge-centre", ...articles.filter(isArticlePublished).map((item) => `knowledge-centre/${item.slug}`),
   "gallery", "contact", "privacy-policy",
 ].map((path) => path.split("/"));

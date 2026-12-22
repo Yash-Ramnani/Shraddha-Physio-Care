@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { articles, clinic, conditions as clinicConditions, faqs, treatments as clinicTreatments, type Language } from "./site-data";
+import { articles, clinic, conditions as clinicConditions, faqs, isArticlePublished, treatments as clinicTreatments } from "./site-data";
 import { Journey, Stories } from "./content-page";
+import ClinicGallery from "./clinic-gallery";
+import PhysiotherapistProfile from "./physiotherapist-profile";
 import { DirectionsAction, Reveal, useSiteLanguage } from "./site-ui";
 
 const clinicRoom = "/images/clinic-room.jpg";
-const reception = "/images/reception.jpg";
-const clinicFront = "/images/clinic-front.jpg";
+const reception = "/images/clinic-reception.webp";
 const logo = "/images/logo.png";
 
 const phone = clinic.phone;
@@ -50,10 +51,6 @@ const words = {
     treatmentsTitle: "Physiotherapy treatments",
     treatmentsIntro:
       "Explore the treatment services featured by the clinic. Your physiotherapist can discuss which approach may be appropriate for you.",
-    therapistEyebrow: "Meet your physiotherapist",
-    therapistTitle: "Care with a personal touch.",
-    therapistIntro:
-      "Shraddha Physio Care is led by Ramnani Shraddha Bhagavandas (PT), Bachelor of Physiotherapy (BPT).",
     galleryEyebrow: "A look inside",
     galleryTitle: "The clinic, in real life.",
     galleryIntro:
@@ -100,10 +97,6 @@ const words = {
     treatmentsTitle: "ફિઝિયોથેરાપી સારવાર",
     treatmentsIntro:
       "ક્લિનિક દ્વારા દર્શાવેલી સારવાર સેવાઓ જાણો. તમારા માટે કઈ રીત યોગ્ય છે તે અંગે ફિઝિયોથેરાપિસ્ટ સાથે ચર્ચા કરો.",
-    therapistEyebrow: "તમારા ફિઝિયોથેરાપિસ્ટને મળો",
-    therapistTitle: "વ્યક્તિગત સ્પર્શ સાથે કાળજી.",
-    therapistIntro:
-      "શ્રદ્ધા ફિઝિયો કેરનું સંચાલન રમનાણી શ્રદ્ધા ભગવાનદાસ (PT), બેચલર ઑફ ફિઝિયોથેરાપી (BPT) કરે છે.",
     galleryEyebrow: "અંદરની એક ઝલક",
     galleryTitle: "વાસ્તવિક ક્લિનિકની ઝલક.",
     galleryIntro:
@@ -126,12 +119,6 @@ const features = [
   { icon: "⌖", en: ["Better mobility", "Support for daily movement"], gu: ["વધુ સારી ગતિશીલતા", "રોજિંદી ગતિમાં સહાય"] },
 ];
 
-const gallery = [
-  { image: clinicRoom, en: "Treatment room at Shraddha Physio Care, Kheralu", gu: "ખેરાલુ સ્થિત શ્રદ્ધા ફિઝિયો કેરનો સારવાર ખંડ" },
-  { image: reception, en: "Reception at Shraddha Physio Care, Kheralu", gu: "ખેરાલુ સ્થિત શ્રદ્ધા ફિઝિયો કેરનું રિસેપ્શન" },
-  { image: clinicFront, en: "Shraddha Physio Care clinic entrance in Kheralu", gu: "ખેરાલુમાં શ્રદ્ધા ફિઝિયો કેરનો પ્રવેશદ્વાર" },
-];
-
 export default function HomePage() {
   const [language, setLanguage] = useSiteLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -140,13 +127,17 @@ export default function HomePage() {
 
   const closeMenu = () => setMenuOpen(false);
   const route = (path: string) => `${path}?lang=${language}`;
+  const openingHoursSummary = clinic.hours
+    .filter((row) => row.isOpen)
+    .map((row) => row.time.replace(/:00/g, "").replace(/ – /g, "–"))
+    .join(" · ");
 
   return (
     <>
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="#home" aria-label="Shraddha Physio Care home" onClick={closeMenu}>
-            <Image src={logo} alt="Shraddha Physio Care logo" width={1254} height={1254} sizes="58px" priority />
+            <Image src={logo} alt="Shraddha Physio Care logo" width={1254} height={1254} sizes="58px" />
             <span className="brand-copy">
               <strong>Shraddha Physio Care</strong>
               <span>{t.footerTagline}</span>
@@ -204,17 +195,17 @@ export default function HomePage() {
               </div>
               <div className="hero-note">
                 <span className="note-dot" aria-hidden="true">⌖</span>
-                <span>{gu ? "ખેરાલુ, ગુજરાત" : "Kheralu, Gujarat"} · {t.hours}: 10–2 &amp; 4–6</span>
+                <span>{gu ? "ખેરાલુ, ગુજરાત" : "Kheralu, Gujarat"} · {t.hours}: {openingHoursSummary}</span>
               </div>
             </div>
             <div className="hero-visual" aria-label="Inside Shraddha Physio Care">
               <div className="photo-mark" aria-hidden="true">✳</div>
               <div className="hero-photo">
-                <Image src={clinicRoom} alt={gu ? "ખેરાલુ સ્થિત શ્રદ્ધા ફિઝિયો કેરનો સારવાર ખંડ" : "Treatment room at Shraddha Physio Care in Kheralu"} width={2000} height={1500} priority sizes="(max-width: 700px) 100vw, 50vw" />
+                <Image src={clinicRoom} alt={gu ? "ખેરાલુ સ્થિત શ્રદ્ધા ફિઝિયો કેરનો સારવાર ખંડ" : "Treatment room at Shraddha Physio Care in Kheralu"} width={2000} height={1500} preload sizes="(max-width: 700px) 100vw, 50vw" />
               </div>
               <div className="photo-label">
                 <span>{t.hoursLabel}</span>
-                <strong>10:00–2:00<br />4:00–6:00</strong>
+                <strong>{openingHoursSummary}</strong>
               </div>
             </div>
           </div>
@@ -244,7 +235,7 @@ export default function HomePage() {
         <section className="section soft" id="clinic">
           <div className="container split">
             <div className="split-photo">
-              <Image src={reception} alt={gu ? "શ્રદ્ધા ફિઝિયો કેરનું રિસેપ્શન" : "Reception at Shraddha Physio Care"} width={2000} height={1500} sizes="(max-width: 700px) 100vw, 50vw" />
+              <Image src={reception} alt={gu ? "શ્રદ્ધા ફિઝિયો કેરનું રિસેપ્શન" : "Reception at Shraddha Physio Care"} width={1125} height={1500} sizes="(max-width: 700px) 100vw, 50vw" />
               <span className="photo-caption">{gu ? "ખેરાલુમાં આપનું સ્વાગત છે" : "Welcome to our Kheralu clinic"}</span>
             </div>
             <div className="split-copy">
@@ -291,30 +282,14 @@ export default function HomePage() {
             </div>
             <div className="condition-grid">
               {clinicConditions.map((condition, index) => <a className="condition-link" href={route(`/conditions/${condition.slug}`)} key={condition.slug}>
-                <span>0{index + 1}</span><strong>{condition.title[language as Language]}</strong><b aria-hidden="true">↗</b>
+                <span>0{index + 1}</span><strong>{condition.title[language]}</strong><b aria-hidden="true">↗</b>
               </a>)}
             </div>
             <div className="section-more"><a className="button secondary" href={route("/conditions")}>{gu ? "બધી તકલીફો જુઓ" : "Explore all conditions"} ↗</a></div>
           </div>
         </section>
 
-        <section className="section soft" id="physiotherapist">
-          <div className="container">
-            <div className="section-heading">
-              <span className="eyebrow">{t.therapistEyebrow}</span>
-              <h2>{t.therapistTitle}</h2>
-              <p>{t.therapistIntro}</p>
-            </div>
-            <div className="profile-card">
-              <div className="profile-mark" aria-hidden="true">SB</div>
-              <div>
-                <h3>Ramnani Shraddha Bhagavandas (PT)</h3>
-                <p className="qualification">{gu ? "બેચલર ઑફ ફિઝિયોથેરાપી (BPT)" : "Bachelor of Physiotherapy (BPT)"}</p>
-                <p>{gu ? "ફિઝિયોથેરાપિસ્ટ" : "Physiotherapist"}</p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <PhysiotherapistProfile language={language} />
 
         <Journey language={language} />
         <section className="section soft">
@@ -341,13 +316,13 @@ export default function HomePage() {
               <p>{gu ? "હલનચલન અને ફિઝિયોથેરાપી અંગે સામાન્ય માહિતી. લેખો વ્યક્તિગત સલાહનો વિકલ્પ નથી." : "General information about movement and physiotherapy. Articles are not a substitute for individual advice."}</p>
             </div>
             <div className="content-card-grid">
-              {articles.filter((article) => article.reviewed).slice(0, 3).map((article, index) => <a className="content-card" href={route(`/knowledge-centre/${article.slug}`)} key={article.slug}>
+              {articles.filter(isArticlePublished).slice(0, 3).map((article, index) => <a className="content-card" href={route(`/knowledge-centre/${article.slug}`)} key={article.slug}>
                 <span className="content-card-index">0{index + 1}</span>
                 <h2>{article.title[language]}</h2>
                 <p>{article.excerpt[language]}</p>
                 <span className="content-card-link">{gu ? "લેખ વાંચો" : "Read article"} ↗</span>
               </a>)}
-              {articles.every((article) => !article.reviewed) && <p className="medical-note" style={{ gridColumn: "1 / -1" }}>{gu ? "ક્લિનિકની સમીક્ષા પછી શૈક્ષણિક લેખો અહીં પ્રકાશિત થશે." : "Educational articles will be published here after clinic review."}</p>}
+              {articles.every((article) => !isArticlePublished(article)) && <p className="medical-note" style={{ gridColumn: "1 / -1" }}>{gu ? "ક્લિનિકની સમીક્ષા પછી શૈક્ષણિક લેખો અહીં પ્રકાશિત થશે." : "Educational articles will be published here after clinic review."}</p>}
             </div>
           </div>
         </section>
@@ -359,14 +334,7 @@ export default function HomePage() {
               <h2>{t.galleryTitle}</h2>
               <p>{t.galleryIntro}</p>
             </div>
-            <div className="gallery-grid">
-              {gallery.map((item) => (
-                <div className="gallery-item" key={item.en}>
-                  <Image src={item.image} alt={gu ? item.gu : item.en} width={2000} height={1500} sizes="(max-width: 700px) 50vw, 40vw" />
-                  <span>{gu ? item.gu : item.en}</span>
-                </div>
-              ))}
-            </div>
+            <ClinicGallery language={language} maxPhotos={3} />
           </div>
         </section>
 
@@ -384,9 +352,12 @@ export default function HomePage() {
                 </div>
               </div>
               <div className="hours-list" aria-label={t.hours}>
-                <div className="hours-row"><span>{gu ? "સવાર" : "Morning"}</span><strong>10:00 AM – 2:00 PM</strong></div>
-                <div className="hours-row"><span>{gu ? "વિરામ" : "Break"}</span><strong>2:00 PM – 4:00 PM</strong></div>
-                <div className="hours-row"><span>{gu ? "સાંજ" : "Evening"}</span><strong>4:00 PM – 6:00 PM</strong></div>
+                {clinic.hours.map((row) => (
+                  <div className="hours-row" key={row.en}>
+                    <span>{row[language]}</span>
+                    <strong>{row.time}</strong>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

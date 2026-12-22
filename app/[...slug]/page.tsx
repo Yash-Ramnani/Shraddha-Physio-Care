@@ -6,6 +6,7 @@ import {
   conditions,
   getContentRoute,
   clinic,
+  isArticlePublished,
   routeSlugs,
   treatments,
 } from "../site-data";
@@ -49,8 +50,8 @@ const staticMetadata: Record<string, { title: Bilingual; description: Bilingual 
   gallery: {
     title: { en: "Shraddha Physio Care Clinic Gallery in Kheralu", gu: "ખેરાલુના શ્રદ્ધા ફિઝિયો કેરની ગેલેરી" },
     description: {
-      en: "View photographs of the treatment area, reception and entrance at Shraddha Physio Care in Kheralu.",
-      gu: "ખેરાલુ સ્થિત શ્રદ્ધા ફિઝિયો કેરની સારવાર જગ્યા, રિસેપ્શન અને પ્રવેશદ્વારનાં ફોટા જુઓ.",
+      en: "View photographs of the clinic interior, treatment area, reception, waiting area and entrance at Shraddha Physio Care in Kheralu.",
+      gu: "ખેરાલુ સ્થિત શ્રદ્ધા ફિઝિયો કેરની અંદરની જગ્યા, સારવારની જગ્યા, રિસેપ્શન, રાહ જોવાની જગ્યા અને પ્રવેશદ્વારનાં ફોટા જુઓ.",
     },
   },
   contact: {
@@ -79,7 +80,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const key = slug[slug.length - 1];
   const condition = conditions.find((item) => item.slug === key);
   const treatment = treatments.find((item) => item.slug === key);
-  const article = articles.find((item) => item.slug === key && item.reviewed);
+  const article = articles.find((item) => item.slug === key && isArticlePublished(item));
   const staticPage = staticMetadata[key];
   let title: Bilingual;
   let description: Bilingual;
@@ -141,7 +142,7 @@ export default async function ContentRoute({ params, searchParams }: Props) {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 
-  const article = articles.find((item) => item.slug === slug[1] && item.reviewed);
+  const article = articles.find((item) => item.slug === slug[1] && isArticlePublished(item));
   const articleData = article ? {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -154,7 +155,10 @@ export default async function ContentRoute({ params, searchParams }: Props) {
       name: clinic.name,
       url: siteUrl,
     },
+    ...(article.featuredImage ? { image: new URL(article.featuredImage, siteUrl).toString() } : {}),
     ...(article.date ? { datePublished: article.date } : {}),
+    ...(article.updatedAt ? { dateModified: article.updatedAt } : {}),
+    ...(article.author ? { author: { "@type": "Person", name: article.author.name } } : {}),
   } : null;
 
   return <>
