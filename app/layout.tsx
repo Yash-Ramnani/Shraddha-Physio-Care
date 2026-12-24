@@ -119,15 +119,10 @@ const globalStyles = `
   .treatment-number { color: var(--magenta); font-family: var(--serif); font-size: 25px; }
   .treatment h3 { margin: 17px 0 8px; color: var(--navy); font-size: 16px; }
   .treatment p { max-width: 285px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
-  .profile-card { display: grid; grid-template-columns: minmax(190px, 260px) minmax(0, 1fr); align-items: center; gap: 34px; max-width: 900px; margin: auto; padding: 32px; border: 1px solid var(--line); border-radius: 22px; background: white; }
-  .profile-portrait, .profile-portrait-placeholder { width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; object-fit: cover; }
-  .profile-portrait-placeholder { display: grid; align-content: center; justify-items: center; gap: 16px; padding: 20px; background: var(--canvas); color: var(--muted); text-align: center; }
-  .profile-portrait-placeholder svg { width: 76px; height: 76px; stroke: var(--magenta); stroke-width: 2; }
-  .profile-portrait-placeholder span { max-width: 190px; font-size: 12px; line-height: 1.6; }
-  .profile-copy h3 { margin: 12px 0 8px; color: var(--navy); font-family: var(--serif); font-size: clamp(24px, 3vw, 32px); font-weight: 500; }
-  .profile-copy p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
-  .profile-copy .qualification { margin-bottom: 10px; color: var(--magenta); font-weight: 700; }
-  .profile-copy .contact-links { margin-top: 22px; }
+  .profile-card { display: grid; grid-template-columns: 1fr; align-items: center; max-width: 900px; margin: auto; padding: 32px; border: 1px solid var(--line); border-radius: 22px; background: white; }
+  .profile-copy { text-align: center; }
+  .profile-copy h3 { margin: 0 0 8px; color: var(--navy); font-family: var(--serif); font-size: clamp(24px, 3vw, 32px); font-weight: 500; }
+  .profile-copy .qualification { margin: 0; color: var(--magenta); font-size: 14px; font-weight: 700; line-height: 1.7; }
   .clinic-gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .clinic-photo-card { min-width: 0; margin: 0; overflow: hidden; border: 1px solid #f1e3eb; border-radius: 18px; background: white; }
   .clinic-photo-trigger { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; padding: 0; border: 0; background: var(--pink); cursor: zoom-in; }
@@ -387,9 +382,7 @@ const globalStyles = `
     .treatment h3 { margin: 12px 0 7px; font-size: 14px; }
     .treatment p { font-size: 11px; }
     .treatment-number { font-size: 21px; }
-    .profile-card { grid-template-columns: 1fr; gap: 22px; padding: 20px; }
-    .profile-portrait, .profile-portrait-placeholder { width: min(100%, 240px); margin: auto; }
-    .profile-copy h3 { font-size: 25px; }
+    .profile-card { padding: 20px; }
     .clinic-gallery-grid { grid-template-columns: 1fr; gap: 12px; }
     .clinic-gallery-grid.compact { grid-template-columns: 1fr; }
     .gallery-category-filters { flex-wrap: nowrap; overflow-x: auto; padding: 3px 2px 7px; }

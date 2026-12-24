@@ -40,6 +40,24 @@ export async function supabaseRequest<T>(
 
   if (!response.ok) {
     const body = await response.text();
+    let parsedBody: unknown;
+    try {
+      parsedBody = JSON.parse(body);
+    } catch {
+      parsedBody = undefined;
+    }
+    const errorBody =
+      parsedBody && typeof parsedBody === "object" && !Array.isArray(parsedBody)
+        ? (parsedBody as Record<string, unknown>)
+        : {};
+    const diagnostics: Partial<Record<"code" | "message" | "details" | "hint", string>> = {};
+    for (const field of ["code", "message", "details", "hint"] as const) {
+      if (typeof errorBody[field] === "string") {
+        diagnostics[field] = errorBody[field];
+      }
+    }
+    console.error("Supabase REST API error", diagnostics);
+
     const knownError = [
       "booking_slot_taken",
       "rate_limited",
