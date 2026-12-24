@@ -28,7 +28,10 @@ type BookingInput = {
 };
 
 function invalidResponse() {
-  return Response.json({ error: "invalid_booking_details" }, { status: 400 });
+  return Response.json(
+    { error: "invalid_booking_details" },
+    { status: 400, headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function POST(request: Request) {
@@ -156,9 +159,12 @@ export async function POST(request: Request) {
     if (notificationStatus === "failed") console.error(`WhatsApp notification failed for appointment ${created.booking_reference}.`);
   }
 
-  return Response.json({
-    bookingReference: created.booking_reference,
-    status: created.status,
-    notificationStatus,
-  }, { status: 201 });
+  return Response.json(
+    {
+      bookingReference: created.booking_reference,
+      status: created.status,
+      notificationStatus,
+    },
+    { status: 201, headers: { "Cache-Control": "no-store" } },
+  );
 }

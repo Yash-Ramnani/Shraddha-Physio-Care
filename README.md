@@ -222,6 +222,21 @@ The booking form collects a name, phone number, optional age/gender, selected re
 
 This project does not claim legal or regulatory compliance. The privacy notice is an initial explanation and should be reviewed by the clinic before launch.
 
+Production responses include `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, a strict referrer policy, permissions restrictions, cross-origin opener protection, and HSTS. Appointment availability and submission responses use `Cache-Control: no-store`. Secrets and service-role credentials remain server-side.
+
+## Phase 6 media and launch status
+
+No patient or treatment video files are currently present in this repository's `public/`, `images/`, or source tree. No patient footage has been published. A video may be added only after the clinic supplies the approved web video and confirmed website publication consent. Do not include a patient name, diagnosis, treatment claim or recovery result unless it has been separately approved. Local videos should use MP4 or WebM, `controls`, `preload="none"`, `playsInline`, descriptive bilingual labels, and an optional WebVTT track.
+
+## Final architecture
+
+- Next.js App Router serves the Gujarati-first public site and server-only API routes.
+- Supabase RPCs reserve appointments and perform rate limiting and reminder claiming.
+- Vercel Hobby is supported; reminder scheduling is external through cron-job.org.
+- Meta WhatsApp Cloud API is optional and accessed only by server routes.
+- Google Analytics 4 is optional and remains off until consent and a real public Measurement ID are configured.
+- Google Search Console, Google Business Profile, Maps, social links and real booking credentials are external launch tasks.
+
 ## Deploy to Vercel
 
 1. Import the repository in Vercel and select Node.js 22.x or newer.

@@ -34,6 +34,8 @@ const formWords = {
     error: "We could not submit your request. Please check your details and try again.",
     errors: { name: "Enter your full name.", phone: "Enter a valid 10-digit mobile number.", condition: "Choose a reason for your visit.", date: "Choose a future date.", time: "Choose an available clinic time.", consent: "Please agree to the privacy notice before submitting." },
     network: "The booking service is not configured or is temporarily unavailable. Please contact the clinic by phone or WhatsApp.",
+    rateLimited: "Too many requests have been submitted. Please wait before trying again or contact the clinic.",
+    unavailable: "The selected time is no longer available. Please choose another available time.",
     other: "Other", female: "Female", male: "Male", genderOther: "Other", preferNot: "Prefer not to say",
     clinic: "Clinic hours", hours: "10:00 AM–2:00 PM and 4:00 PM–6:00 PM. The clinic is closed for the 2:00 PM–4:00 PM break.",
     pendingStatus: "Status: Pending",
@@ -54,6 +56,8 @@ const formWords = {
     error: "વિનંતી મોકલી શકાઈ નથી. વિગતો તપાસીને ફરી પ્રયાસ કરો.",
     errors: { name: "પૂરું નામ લખો.", phone: "યોગ્ય 10 અંકનો મોબાઇલ નંબર લખો.", condition: "મુલાકાતનું કારણ પસંદ કરો.", date: "આગળની તારીખ પસંદ કરો.", time: "ક્લિનિકનો ઉપલબ્ધ સમય પસંદ કરો.", consent: "મોકલતાં પહેલાં ગોપનીયતા સૂચના માટે સંમતિ આપો." },
     network: "બુકિંગ સેવા ગોઠવેલી નથી અથવા અત્યારે ઉપલબ્ધ નથી. કૃપા કરીને ફોન અથવા વોટ્સએપથી ક્લિનિકનો સંપર્ક કરો.",
+    rateLimited: "ખૂબ વધુ વિનંતીઓ મોકલાઈ છે. થોડી વાર રાહ જુઓ અથવા ક્લિનિકનો સંપર્ક કરો.",
+    unavailable: "પસંદ કરેલો સમય હવે ઉપલબ્ધ નથી. કૃપા કરીને અન્ય ઉપલબ્ધ સમય પસંદ કરો.",
     other: "અન્ય", female: "સ્ત્રી", male: "પુરુષ", genderOther: "અન્ય", preferNot: "જણાવવું નથી",
     clinic: "ક્લિનિકનો સમય",
     hours: "સવારે 10:00–2:00 અને સાંજે 4:00–6:00. બપોરે 2:00–4:00 વિરામનો સમય છે.",
@@ -141,8 +145,8 @@ export default function BookingPage() {
       const result = await response.json() as BookingResponse;
       if (!response.ok) {
         if (response.status === 503 || response.status === 502) throw new Error(copy.network);
-        if (result.error === "slot_unavailable") throw new Error(copy.errors.time);
-        if (result.error === "rate_limited") throw new Error(copy.error);
+        if (result.error === "slot_unavailable") throw new Error(copy.unavailable);
+        if (result.error === "rate_limited") throw new Error(copy.rateLimited);
         throw new Error(copy.error);
       }
       if (!result.bookingReference || result.status !== "PENDING") throw new Error(copy.error);
